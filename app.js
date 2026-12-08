@@ -376,18 +376,19 @@ function mockLI(p){return `<div class="mk li"><span class="tag" style="backgroun
 function phone(p){return `<div><div class="phone"><div class="scr">${(p.images||[]).map(i=>`<img src="${esc(pvSrc(i))}" alt="" loading="lazy">`).join('')}</div></div>${p.captions&&(p.captions.ig||p.captions.fb)?cpy(p,p.captions.ig?'ig':'fb'):''}</div>`}
 function imgs(p){const im=(p.images||[]).filter(i=>!/strip/i.test(i));return im.length?`<div class="imgs">${im.map(i=>`<img src="${esc(pvSrc(i))}" alt="" loading="lazy">`).join('')}</div>`:''}
 function cpy(p,k){return p.captions&&p.captions[k]?`<div class="cpy" style="padding:0 10px 10px"><button class="ghost" data-cpy="${esc(p.id)}|${k}">نسخ نص ${PLN[k]||k}</button>${k==='li'&&p.firstComment?`<button class="ghost" data-cpy="${esc(p.id)}|first">نسخ أول تعليق</button>`:''}</div>`:''}
-let PVURL={};
+let PVURL={},PVBUSY=false,PVTRY=0;
 const pvKey=i=>'pv__'+String(i).replace(/\//g,'__');
 function pvSrc(i){return PVURL[i]||('previews/'+i)}
 async function loadPreviews(){
   if(typeof sb!=='undefined'&&sb&&sb.storage){try{const st=sb.storage.from('reports');const {data,error}=await st.download('pv__manifest.json');
     if(!error&&data){const j=JSON.parse(await data.text());const all=[...new Set(j.flatMap(p=>p.images||[]))];
       if(all.length){const r=await st.createSignedUrls(all.map(pvKey),3600*6);(r.data||[]).forEach((x,k)=>{if(x&&x.signedUrl)PVURL[all[k]]=x.signedUrl})}
-      return j}}catch(e){}}
+      return j}
+    if(error)throw error}catch(e){throw e}}
   const r=await fetch('previews/manifest.json');if(!r.ok)throw 0;return r.json()}
 function renderPreview(){
   if(!$('lPv'))return;
-  if(!PV){loadPreviews().then(j=>{PV=Array.isArray(j)?j:[];renderPreview()}).catch(()=>{PV=[];$('lPv').innerHTML='<div class="empty">عمر عم يجهّز التصاميم، بترجع تشوفها هون أول ما تخلص.</div>'});return}
+  if(!PV){if(PVBUSY)return;PVBUSY=true;loadPreviews().then(j=>{PVBUSY=false;PV=Array.isArray(j)?j:[];renderPreview()}).catch(()=>{PVBUSY=false;if(++PVTRY<8){setTimeout(renderPreview,2500);return}PV=[];$('lPv').innerHTML='<div class="empty">عمر عم يجهّز التصاميم، بترجع تشوفها هون أول ما تخلص.</div>'});return}
   $('tcP').textContent=PV.length;
   $('lPv').innerHTML=PV.length?PV.map(p=>{p.captions=p.captions||{};const pl=p.platforms||[];let m='';
     if(p.format==='story'||p.format==='reel'){m+=phone(p);const strip=(p.images||[]).find(i=>/strip/i.test(i));if(strip)m+=`<img class="strip" src="${esc(pvSrc(strip))}" alt="ستوري بورد">`}
