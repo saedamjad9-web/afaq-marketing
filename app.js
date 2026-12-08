@@ -408,7 +408,35 @@ function homeRow(x){const a=S.agents.find(g=>g._id===x.agent)||{};const p=x.stat
    <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc((a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار موظفة النشر':'⚙️ الفريق شغّال'}</span>`:''}</div>
    ${!p&&x.status==='approved'?`<div class="mini">${[0,1,2,3].map(i=>`<i class="${i<st?'on':i===st&&st<3?'cur':i===3&&st===3?'on':''}"></i>`).join('')}</div>`:''}</div>
    <div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button>${p?`<button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-det="${esc(x._id)}" data-rej="1">✗ مش موافق</button>`:''}</div></div>`}
-function renderHome(){if(!$('hmPend'))return;
+
+function cnt(n,one,two,many,sg){return n===1?one:n===2?two:(n>=3&&n<=10?n+' '+many:n+' '+sg)}
+function storyHtml(){
+  const A=S.agents,AP=S.approvals;
+  const mgr=A.find(a=>a._id==='manager')||{},aud=A.find(a=>a._id==='audit')||{};
+  const team=A.filter(a=>a._id!=='manager'&&a._id!=='audit');
+  const pend=AP.filter(x=>x.status==='pending'),ok=AP.filter(x=>x.status==='approved'),no=AP.filter(x=>x.status==='rejected');
+  const live=ok.filter(x=>x.publish==='done'),ready=ok.filter(x=>x.publish!=='done'&&x.stage==='ready'),busy=ok.filter(x=>x.publish!=='done'&&x.stage!=='ready');
+  const wk=A.filter(a=>a.status==='working');
+  const nm=a=>a.person?`<span class="who">${esc(a.person)}</span>`:'';
+  const list=(arr,n)=>arr.slice(0,n).map(x=>'«'+esc(x.title)+'»').join('، ')+(arr.length>n?` و${arr.length-n} غيرهم`:'');
+  let o='';
+  o+=`<h3>١. الفريق</h3><p>عندك فريق تسويق من ${cnt(A.length||12,'موظف واحد','موظفين اثنين','موظفين','موظف')}. ${nm(mgr)||'المدير'} هو مدير التسويق، بيوزّع الشغل وبيتابعه. ${team.length?`معه ${cnt(team.length,'متخصص واحد','متخصصين اثنين','متخصصين','متخصص')}: ${team.slice(0,6).map(a=>nm(a)+(a.title?' ('+esc(a.title)+')':'')).join('، ')}${team.length>6?' وغيرهم':''}.`:''} وآخر واحد بيمرّ عليه الشغل هو ${nm(aud)||'المدقق'}، بيدقق كل إشي قبل ما يوصلك.</p>`;
+  o+=`<h3>٢. الهدف</h3><p>إنو صفحات آفاق يزيد متابعينها وتوصل لأكبر عدد من المدارس والمعلمين بالأردن أولاً، وبعدين الخليج.${S.kpis.length?` وحطينا أهداف بالأرقام نقيس عليها التقدّم، مثل: ${[...S.kpis].sort((a,b)=>num(a.order)-num(b.order)).slice(0,2).map(k=>esc(k.label||'')).join(' و')}.`:''}</p>`;
+  o+=`<h3>٣. شو صار لحد هلأ</h3><p>`;
+  if(!ok.length&&!no.length)o+='لسا ما أخذت ولا قرار. الفريق جهّز الشغل وهو مستني رأيك.';
+  else{
+    if(ok.length)o+=`وافقت على ${cnt(ok.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}: ${list(ok,3)}. `;
+    if(live.length)o+=`${live.length===1?'وحدة منهم':'منهم '+live.length} انتشر فعلاً. `;
+    if(ready.length)o+=`و${ready.length===1?'وحدة':ready.length} جاهز ومستني موظفة النشر تنزّله. `;
+    if(busy.length)o+=`و${busy.length===1?'وحدة':busy.length} الفريق لسا شغّال عليه. `;
+    if(no.length)o+=`ورفضت ${cnt(no.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}: ${list(no,2)}، والفريق رجع يشتغل عليه من جديد.`;
+  }
+  o+=`</p>${wk.length?`<p>هلأ في ${cnt(wk.length,'موظف واحد شغّال','موظفين اثنين شغّالين','موظفين شغّالين','موظف شغّال')}، منهم ${wk.slice(0,3).map(nm).join(' و')}.</p>`:''}`;
+  o+=`<h3>٤. شو مستنيك إنت</h3>`;
+  o+=pend.length?`<p class="ask">في <b>${cnt(pend.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}</b> بدها موافقتك: ${list(pend,4)}. تحت بتلاقيهم، كل واحد بزر موافق ومش موافق.</p>`:`<p class="ask">ما في إشي مستني قرارك هلأ. 👌</p>`;
+  o+=`<h3>٥. بعد ما توافق</h3><p>الفريق بيكمّل الشغل، والمدقق بيراجعه، وبعدين بيروح لموظفة النشر. هي الوحيدة اللي بتنزّل على الصفحات، وما في إشي بينزل على صفحات د. أنور إلا بموافقتك.</p>`;
+  return o}
+function renderHome(){if(!$('hmPend'))return;if($('story'))$('story').innerHTML=storyHtml();
   const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   const flow=S.approvals.filter(x=>x.status!=='pending').sort((a,b)=>(a.publish==='done')-(b.publish==='done')||String(b.decidedAt).localeCompare(String(a.decidedAt)));
   $('hmP').textContent=pend.length;$('hmF').textContent=flow.filter(x=>x.status==='approved'&&x.publish!=='done').length;$('hmD').textContent=flow.filter(x=>x.publish==='done'||x.status==='rejected').length;$('tcH').textContent=pend.length;
@@ -445,6 +473,9 @@ function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'hom
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current'));
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',route);route();
+document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(b){const n=$('tabs').classList.toggle('open');b.setAttribute('aria-expanded',n);b.textContent=n?'أقل ▴':'المزيد ▾'}});
+function openMoreIfNeeded(){const h=location.hash.slice(1);if(['approvals','reports','posts','comments','followers','tasks'].includes(h)){$('tabs').classList.add('open');$('moreT').setAttribute('aria-expanded','true');$('moreT').textContent='أقل ▴'}}
+addEventListener('hashchange',openMoreIfNeeded);openMoreIfNeeded();
 renderAll();
 
 /* ===== login (Supabase magic link) + data ===== */

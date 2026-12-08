@@ -108,19 +108,19 @@ body[data-role=viewer] .ro-note,body[data-role=publisher] .ro-note{display:block
 <header class="top band">
   <div class="brand"><b>آفاق الإنجاز للحلول التعليمية</b><span>· مركز التسويق</span><span class="me"><span id="meName"></span><span class="rl" id="meRole"></span><button type="button" id="logout">خروج</button></span></div>
   <h1 id="finding">مركز تسويق آفاق</h1>
-  <p class="sub" id="findingSub">أداء المنشورات، التعليقات بانتظار الرد، المتابعين، والمهام — بمكان واحد.</p>
-  <div class="kpis">
+  <p class="sub" id="findingSub">شو صار بالتسويق، وشو مستني قرارك — بكلام بسيط.</p>
+  <div class="kpis" style="display:none">
     <div class="kpi"><div class="n" id="kViews">—</div><div class="l">مشاهدات آخر 7 أيام</div><div class="d" id="kViewsD"></div></div>
     <div class="kpi"><div class="n" id="kClicks">—</div><div class="l">نقرات على رابط التسجيل</div><div class="d" id="kClicksD"></div></div>
     <div class="kpi"><div class="n" id="kComments">—</div><div class="l">تعليقات بانتظار الرد</div><div class="d" id="kCommentsD"></div></div>
     <div class="kpi"><div class="n" id="kTasks">—</div><div class="l">مهام مفتوحة</div><div class="d" id="kTasksD"></div></div>
   </div>
-  <div class="strip">
+  <div class="strip" style="display:none">
     <h2>المشاهدات حسب المنشور</h2>
     <div class="bars" id="bars"></div>
     <div class="legend"><span><i style="background:var(--fb)"></i>فيسبوك</span><span><i style="background:var(--ig)"></i>إنستغرام</span><span><i style="background:var(--li)"></i>لينكد إن</span><span><i style="background:var(--gold)"></i>فيسبوك + إنستغرام</span></div>
   </div>
-  <div class="status" id="status">جارٍ تحميل البيانات…</div>
+  <div class="status" id="status" style="display:none">جارٍ تحميل البيانات…</div>
 </header>
 
 <style>
@@ -147,16 +147,31 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <nav class="tabs" id="tabs">
-  <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
-  <a href="#team">الفريق <span class="c" id="tcA">0</span></a>
-  <a href="#preview">المعاينة <span class="c" id="tcP">0</span></a>
-  <a href="#reports">التسليمات <span class="c" id="tcR">0</span></a>
+  <a href="#home">📖 القصة <span class="c" id="tcH">0</span></a>
+  <a href="#team">👥 الفريق <span class="c" id="tcA">0</span></a>
+  <a href="#preview">👁️ شكل المنشورات <span class="c" id="tcP">0</span></a>
+  <button type="button" class="more-t" id="moreT" aria-expanded="false">المزيد ▾</button>
+  <span class="xt" id="xTabs">
+  <a href="#approvals">كل الموافقات</a>
+  <a href="#reports">التقارير الكاملة <span class="c" id="tcR">0</span></a>
   <a href="#posts">المنشورات</a>
   <a href="#comments">التعليقات <span class="c" id="tcC">0</span></a>
   <a href="#followers">المتابعين والأهداف</a>
   <a href="#tasks">المهام <span class="c" id="tcT">0</span></a>
-  <a href="#home" class="bell" id="bell">🔔 الموافقات <span class="c" id="bellN">0</span></a>
+  </span>
+  <a href="#home" class="bell" id="bell" style="display:none">🔔 <span class="c" id="bellN">0</span></a>
 </nav>
+<style>
+nav.tabs .more-t{flex:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-weight:800;padding:0 14px;min-height:44px;cursor:pointer}
+nav.tabs .xt{display:none;gap:4px}nav.tabs.open .xt{display:flex}
+.story{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);margin-bottom:22px;line-height:2;font-size:clamp(16px,1.6vw,18px);max-width:860px}
+.story h3{margin:18px 0 4px;font-size:clamp(18px,2vw,21px);font-weight:900}
+.story h3:first-child{margin-top:0}
+.story p{margin:0 0 6px}
+.story .who{font-weight:900}
+.story .ask{background:#fff8e6;border-inline-start:4px solid var(--gold);border-radius:10px;padding:10px 14px;margin-top:8px}
+details.more{margin-top:18px}details.more>summary{cursor:pointer;font-weight:900;color:var(--goldd);min-height:44px;display:flex;align-items:center}
+</style>
 <div class="alarm" id="alarm" role="alertdialog" aria-live="assertive"></div>
 <p class="ro-note" id="roNote"></p>
 
@@ -273,14 +288,17 @@ dialog#drw{width:min(860px,96vw);max-height:92vh}
 @media(max-width:600px){.hr{grid-template-columns:auto minmax(0,1fr)}.hr .a{grid-column:1/-1;justify-content:stretch}.hr .a button{flex:1}.hm-k b{font-size:26px}}
 </style>
 <section class="band view" id="v-home">
-  <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p>هون كل إشي بدّه قرارك، وشو صار باللي وافقت عليه، ووين بتلاقي كل إشي.</p></div></div>
-  <div class="hm-top"><a class="hm-k p" href="#home-p"><b id="hmP">0</b><span>بانتظار قرارك</span></a><a class="hm-k f" href="#home-f"><b id="hmF">0</b><span>وافقت وعم يتنفّذ</span></a><a class="hm-k d" href="#home-f"><b id="hmD">0</b><span>انتشر / خلص</span></a></div>
-  <div class="hm-h" id="home-p"><h3>🔔 بانتظار قرارك</h3><span style="color:var(--mute);font-size:13px">اضغط «التفاصيل» عشان تشوف الشغل كامل قبل ما تقرر</span></div>
+  <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p>هاي القصة لحد اليوم، باختصار.</p></div></div>
+  <div class="story" id="story"><p>عم نجهّز القصة…</p></div>
+  <div class="hm-h" id="home-p"><h3>🔔 قراراتك</h3><span style="color:var(--mute);font-size:13px">«التفاصيل» بتفرجيك الشغل كامل قبل ما تقرر</span></div>
   <div id="hmPend"></div>
+  <details class="more"><summary>تفاصيل أكثر: وين وصل كل إشي وافقت عليه</summary>
+  <div class="hm-top"><a class="hm-k p" href="#home-p"><b id="hmP">0</b><span>بانتظار قرارك</span></a><a class="hm-k f" href="#home-f"><b id="hmF">0</b><span>وافقت وعم يتنفّذ</span></a><a class="hm-k d" href="#home-f"><b id="hmD">0</b><span>انتشر / خلص</span></a></div>
   <div class="hm-h" id="home-f"><h3>📦 بعد موافقتك: وين وصل</h3></div>
   <div id="hmFlow"></div>
   <div class="hm-h"><h3>🗺️ وين بلاقي كل إشي</h3></div>
   <div class="map" id="hmMap"></div>
+  </details>
 </section>
 <dialog id="drw" aria-labelledby="drwT"><div class="db" id="drwB"></div></dialog>
 
