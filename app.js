@@ -418,7 +418,8 @@ function storyHtml(){
   const live=ok.filter(x=>x.publish==='done'),ready=ok.filter(x=>x.publish!=='done'&&x.stage==='ready'),busy=ok.filter(x=>x.publish!=='done'&&x.stage!=='ready');
   const wk=A.filter(a=>a.status==='working');
   const nm=a=>a.person?`<span class="who">${esc(a.person)}</span>`:'';
-  const list=(arr,n)=>arr.slice(0,n).map(x=>'«'+esc(x.title)+'»').join('، ')+(arr.length>n?` و${arr.length-n} غيرهم`:'');
+  const short=t=>{t=String(t||'').split(/[(—–]/)[0].trim();return t.length>38?t.slice(0,36).replace(/\s+\S*$/,'')+'…':t};
+  const list=(arr,n)=>arr.slice(0,n).map(x=>'«'+esc(short(x.title))+'»').join('، ')+(arr.length>n?(arr.length-n===1?' وشغلة ثانية':` و${arr.length-n} غيرهم`):'');
   let o='';
   o+=`<h3>١. الفريق</h3><p>عندك فريق تسويق من ${cnt(A.length||12,'موظف واحد','موظفين اثنين','موظفين','موظف')}. ${nm(mgr)||'المدير'} هو مدير التسويق، بيوزّع الشغل وبيتابعه. ${team.length?`معه ${cnt(team.length,'متخصص واحد','متخصصين اثنين','متخصصين','متخصص')}: ${team.slice(0,6).map(a=>nm(a)+(a.title?' ('+esc(a.title)+')':'')).join('، ')}${team.length>6?' وغيرهم':''}.`:''} وآخر واحد بيمرّ عليه الشغل هو ${nm(aud)||'المدقق'}، بيدقق كل إشي قبل ما يوصلك.</p>`;
   o+=`<h3>٢. الهدف</h3><p>إنو صفحات آفاق يزيد متابعينها وتوصل لأكبر عدد من المدارس والمعلمين بالأردن أولاً، وبعدين الخليج.${S.kpis.length?` وحطينا أهداف بالأرقام نقيس عليها التقدّم، مثل: ${[...S.kpis].sort((a,b)=>num(a.order)-num(b.order)).slice(0,2).map(k=>esc(k.label||'')).join(' و')}.`:''}</p>`;
@@ -426,10 +427,10 @@ function storyHtml(){
   if(!ok.length&&!no.length)o+='لسا ما أخذت ولا قرار. الفريق جهّز الشغل وهو مستني رأيك.';
   else{
     if(ok.length)o+=`وافقت على ${cnt(ok.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}: ${list(ok,3)}. `;
-    if(live.length)o+=`${live.length===1?'وحدة منهم':'منهم '+live.length} انتشر فعلاً. `;
-    if(ready.length)o+=`و${ready.length===1?'وحدة':ready.length} جاهز ومستني موظفة النشر تنزّله. `;
-    if(busy.length)o+=`و${busy.length===1?'وحدة':busy.length} الفريق لسا شغّال عليه. `;
-    if(no.length)o+=`ورفضت ${cnt(no.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}: ${list(no,2)}، والفريق رجع يشتغل عليه من جديد.`;
+    if(live.length)o+=`${live.length===1?'وحدة منهم انتشرت فعلاً':'منهم '+live.length+' انتشروا فعلاً'}. `;
+    if(ready.length)o+=`${ready.length===1?'ووحدة جاهزة ومستنية موظفة النشر تنزّلها':'و'+ready.length+' جاهزين ومستنيين موظفة النشر تنزّلهم'}. `;
+    if(busy.length)o+=`${busy.length===1?'ووحدة الفريق لسا شغّال عليها':'و'+busy.length+' الفريق لسا شغّال عليهم'}. `;
+    if(no.length)o+=`ورفضت ${cnt(no.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}: ${list(no,2)}${no.length===1?'، والفريق رجع يشتغل عليها من جديد':'، والفريق رجع يشتغل عليهم من جديد'}.`;
   }
   o+=`</p>${wk.length?`<p>هلأ في ${cnt(wk.length,'موظف واحد شغّال','موظفين اثنين شغّالين','موظفين شغّالين','موظف شغّال')}، منهم ${wk.slice(0,3).map(nm).join(' و')}.</p>`:''}`;
   o+=`<h3>٤. شو مستنيك إنت</h3>`;
