@@ -1,0 +1,526 @@
+/* مركز تسويق آفاق — standalone build (Supabase). Generated from the artifact source;
+   data access goes through js/sbdb.js, login through Supabase Auth (magic link). */
+(function(){
+const PL={fb:['فيسبوك','var(--fb)'],ig:['إنستغرام','var(--ig)'],li:['لينكد إن','var(--li)'],fbig:['فيسبوك + إنستغرام','var(--gold)'],anwar:['فيسبوك د. أنور','#6b5ba8']};
+const STL={idea:'فكرة',ready:'جاهز للنشر',pub:'منشور'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const fmt=v=>(v===''||v==null)?'—':num(v).toLocaleString('ar-EG');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id);
+const S={posts:[],comments:[],tasks:[],followers:[],agents:[],activity:[],reports:[],approvals:[],kpis:[]};
+let rpSel='manager';
+const AST={idle:'جاهز',working:'شغّال',review:'بانتظار موافقتك',blocked:'واقف',done:'خلّص'};
+const AORD=['manager','fb','ig','li','seo','content','video','community','analyst','ads','conversion','audit'];
+const ago=iso=>{const t=Date.parse(iso);if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?('قبل '+m+' د'):m<1440?('قبل '+Math.round(m/60)+' س'):new Date(t).toLocaleDateString('ar-EG')};
+let db=null, sb=null, ME={role:null,name:'',email:''};
+const ROLE_AR={owner:'مالك — صلاحية الموافقة',publisher:'موظفة النشر',viewer:'مشاهدة فقط'};
+const PUBCOL=['posts','comments','kpis','followers'];
+const canEdit=col=>ME.role==='owner'||(ME.role==='publisher'&&PUBCOL.includes(col));
+const deny=()=>toast('ما عندك صلاحية لهالخطوة');
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+const pf=p=>{const x=PL[p]||[p||'—','var(--mute)'];return `<span class="pf" style="background:${x[1]}">${esc(x[0])}</span>`};
+
+function renderTop(){
+  const pub=S.posts.filter(p=>p.status==='pub');
+  const dates=pub.map(p=>p.date).filter(Boolean).sort();
+  const last=dates[dates.length-1]||today();
+  const cut=new Date(last);cut.setDate(cut.getDate()-6);const cs=cut.toISOString().slice(0,10);
+  const wk=pub.filter(p=>p.date>=cs);
+  const views=wk.reduce((a,p)=>a+num(p.views),0), clicks=wk.reduce((a,p)=>a+num(p.clicks),0);
+  const open=S.comments.filter(c=>c.status!=='posted'), tasks=S.tasks.filter(t=>!t.done);
+  $('kViews').textContent=fmt(views);$('kViewsD').textContent=wk.length?`${wk.length} منشورات حتى ${last}`:'';
+  $('kClicks').textContent=fmt(clicks);$('kClicksD').textContent=views?`${(clicks/views*100).toFixed(1)}% من المشاهدات`:'';
+  $('kComments').textContent=fmt(open.length);$('kCommentsD').textContent=S.comments.filter(c=>c.status==='approved').length?`${S.comments.filter(c=>c.status==='approved').length} موافق عليها وجاهزة`:'';
+  $('kTasks').textContent=fmt(tasks.length);$('kTasksD').textContent=tasks.filter(t=>t.prio==='high').length?`${tasks.filter(t=>t.prio==='high').length} عاجلة`:'';
+  $('tcC').textContent=open.length;$('tcT').textContent=tasks.length;
+  const best=[...pub].sort((a,b)=>num(b.views)-num(a.views))[0];
+  if(best&&views){$('finding').textContent=`${fmt(views)} مشاهدة هالأسبوع، بس ${fmt(clicks)} نقرة على رابط التسجيل`;
+    $('findingSub').textContent=`الأقوى: «${best.title}» بـ ${fmt(best.views)} مشاهدة. المشاهدات موجودة، والخطوة الجاية تحويلها لتسجيلات.`}
+  const top=[...pub].sort((a,b)=>num(b.views)-num(a.views)).slice(0,8), mx=Math.max(1,...top.map(p=>num(p.views)));
+  $('bars').innerHTML=top.length?top.map(p=>`<div class="bar"><span class="t" title="${esc(p.title)}">${esc(p.title)}</span><span class="track"><span class="fill" style="width:${(num(p.views)/mx*100).toFixed(1)}%;background:${(PL[p.platform]||[,'var(--gold)'])[1]}"></span></span><span class="v">${fmt(p.views)}</span></div>`).join(''):'<div style="color:#c3cde2">لسا ما في منشورات مسجّلة.</div>';
+}
+function renderPosts(){
+  const fp=$('fPlat').value, fs=$('fStat').value;
+  const rows=S.posts.filter(p=>(!fp||p.platform===fp)&&(!fs||p.status===fs)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('tPosts').innerHTML=rows.length?rows.map(p=>`<tr><td class="n">${esc(p.date)}</td><td>${pf(p.platform)}</td><td><b>${esc(p.title)}</b>${p.type?` <span style="color:var(--mute)">· ${esc(p.type)}</span>`:''}${p.notes?`<div style="color:var(--mute);font-size:13px">${esc(p.notes)}</div>`:''}</td><td><span class="st ${esc(p.status)}">${esc(STL[p.status]||p.status)}</span></td><td class="n">${fmt(p.views)}</td><td class="n">${fmt(p.interactions)}</td><td class="n">${fmt(p.comments)}</td><td class="n">${fmt(p.clicks)}</td><td><button class="ghost" data-edit="post" data-id="${esc(p._id)}">تعديل</button></td></tr>`).join(''):`<tr><td colspan="9"><div class="empty">ما في منشورات بهالفلتر.</div></td></tr>`;
+}
+function renderComments(){
+  const f=$('fCm').value;
+  const list=S.comments.filter(c=>f==='open'?c.status!=='posted':(!f||c.status===f)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('cComments').innerHTML=list.length?list.map(c=>`<article class="cm ${c.status==='posted'?'posted':''}"><div class="row" style="justify-content:space-between"><span class="who">${esc(c.author)}</span>${pf(c.platform)}</div><div class="meta">${esc(c.date)}${c.post?' · على: '+esc(c.post):''}</div><blockquote>${esc(c.text)}</blockquote><label for="r-${esc(c._id)}">الرد المقترح</label><textarea id="r-${esc(c._id)}" data-reply="${esc(c._id)}" ${canEdit('comments')?'':'readonly'}>${esc(c.reply)}</textarea><div class="acts">${c.status==='posted'?'<span class="st pub">تم الرد</span>':c.status==='approved'?'<span class="st ready">موافق عليه</span><button data-cs="posted" data-id="'+esc(c._id)+'">تم النشر</button>':'<button class="pri" data-cs="approved" data-id="'+esc(c._id)+'">موافقة</button>'}<button data-copy="${esc(c._id)}">نسخ الرد</button><button class="ghost" data-edit="comment" data-id="${esc(c._id)}">تعديل</button></div></article>`).join(''):'<div class="empty">ما في تعليقات بانتظار الرد. 👌</div>'.replace(' 👌','');
+}
+function renderKpis(){const el=$('tKpi');if(!el)return;const l=[...S.kpis].sort((a,b)=>num(a.order)-num(b.order));
+  el.innerHTML=l.length?l.map(k=>{const has=k.actual!==''&&k.actual!=null;const ok=has&&k.target!==''&&(k.lower?num(k.actual)<=num(k.target):num(k.actual)>=num(k.target));
+  return `<tr><td data-l="المؤشر"><b>${esc(k.label)}</b>${k.note?`<div style="color:var(--mute);font-size:12px">${esc(k.note)}</div>`:''}</td><td data-l="الأساس">${esc(k.baseline||'—')}</td><td data-l="الهدف"><b>${esc(k.targetText||k.target)}</b></td><td data-l="آخر قراءة"><input data-kpi="${esc(k._id)}" value="${esc(has?k.actual:'')}" placeholder="الأحد" inputmode="decimal" ${canEdit('kpis')?'':'readonly disabled'} style="max-width:110px" aria-label="القراءة الفعلية"> ${esc(k.unit||'')}</td><td data-l="الحالة">${has?(ok?'<span class="pill done">محقق</span>':'<span class="pill review">تحت الهدف</span>'):'<span class="pill idle">بانتظار القراءة</span>'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في أهداف.</div></td></tr>'}
+document.addEventListener('change',async e=>{const el=e.target;if(el.dataset&&el.dataset.kpi&&db){if(!canEdit('kpis')){deny();return}try{await db.collection('kpis').doc(el.dataset.kpi).update({actual:el.value.trim()===''?'':num(el.value),readAt:new Date().toISOString()});toast('انحفظت القراءة')}catch(err){toast('ما انحفظ')}}});
+function renderFollowers(){
+  const rows=[...S.followers].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('tFollow').innerHTML=rows.length?rows.map(r=>`<tr><td class="n">${esc(r.date)}</td><td class="n">${fmt(r.fb)}</td><td class="n">${fmt(r.ig)}</td><td class="n">${fmt(r.li)}</td><td>${esc(r.note)}</td><td><button class="ghost" data-edit="follower" data-id="${esc(r._id)}">تعديل</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty">سجّل أول قراءة للمتابعين.</div></td></tr>`;
+}
+function renderTasks(){
+  const f=$('fTk').value, po={high:0,mid:1,low:2};
+  const list=S.tasks.filter(t=>f==='open'?!t.done:f==='done'?t.done:true).sort((a,b)=>(a.done-b.done)||((po[a.prio]??1)-(po[b.prio]??1)));
+  $('lTasks').innerHTML=list.length?list.map(t=>`<div class="tk ${t.done?'done':''}"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${t.done?'checked':''} ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${[t.agent&&('الوكيل: '+esc((S.agents.find(x=>x._id===t.agent)||{}).name||t.agent)),t.owner&&('المسؤول: '+esc(t.owner)),t.due&&('الموعد: '+esc(t.due)),t.notes&&esc(t.notes)].filter(Boolean).join(' · ')}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<div class="empty">ما في مهام هون.</div>';
+}
+function renderAgents(){
+  const nm={owner:'سائد',publisher:'موظفة النشر'};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' ('+(a.title||a.name)+')':a.name));
+  const list=[...S.agents].sort((a,b)=>(AORD.indexOf(a._id)+99*(AORD.indexOf(a._id)<0))-(AORD.indexOf(b._id)+99*(AORD.indexOf(b._id)<0)));
+  const open=S.tasks.filter(t=>!t.done);
+  $('tcA').textContent=S.agents.filter(a=>a.status==='working').length;
+  $('lAgents').innerHTML=list.length?list.map(a=>{const st=AST[a.status]?a.status:'idle';const n=open.filter(t=>t.agent===a._id).length;const pr=Math.max(0,Math.min(100,num(a.progress)));
+    const du=Array.isArray(a.duties)?a.duties:[];const pa=S.approvals.filter(x=>x.agent===a._id&&x.status==='pending').length;
+    return `<article class="ag ${a._id==='manager'?'mgr':''}" id="card-${esc(a._id)}"><div class="ah"><span class="an">${esc(a.person||a.name)}</span><span class="pill ${st}">${AST[st]}</span></div><div class="ar"><b>${esc(a.title||a.name)}</b></div>${du.length?'<ul>'+du.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>':`<div class="ar">${esc(a.role)}</div>`}${pa?`<div class="ap-p">طلبات موافقة منه: ${pa}</div>`:''}<div class="at">${a.task?('<b>الآن:</b> '+esc(a.task)):'<span style="color:var(--mute)">ما في مهمة حالياً</span>'}</div>${st==='working'||st==='review'?`<div class="bar" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pr}%"></i></div>`:''}<div class="au">${n?('مهام مفتوحة: '+n+' · '):''}${esc(ago(a.updatedAt))}</div></article>`}).join(''):'<div class="empty">الفريق لسا ما انضاف.</div>';
+  const fe=[...S.activity].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,80);
+  $('lFeed').innerHTML=fe.length?fe.map(x=>`<div class="fe ${esc(x.kind)}"><span class="dot"></span><div><div><span class="fw">${esc(nm[x.agent]||x.agent)}</span> — ${esc(x.text)}</div><div class="ft">${esc(ago(x.at))}</div></div></div>`).join(''):'<div class="empty">ما في نشاط لسا.</div>';
+}
+setInterval(()=>{if(S.agents.length)renderAgents()},60000);
+function mdInline(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
+function md(src){
+  const L=esc(src).split('\n');let h='',i=0;
+  while(i<L.length){let l=L[i];
+    if(/^```/.test(l)){let b=[];i++;while(i<L.length&&!/^```/.test(L[i]))b.push(L[i++]);i++;h+='<pre><code>'+b.join('\n')+'</code></pre>';continue}
+    let m;
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){const n=Math.min(m[1].length,3);h+=`<h${n}>${mdInline(m[2])}</h${n}>`;i++;continue}
+    if(/^\s*(---|\*\*\*)\s*$/.test(l)){h+='<hr>';i++;continue}
+    if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i]))rows.push(L[i++]);
+      const cells=r=>r.replace(/^\||\|\s*$/g,'').split('|').map(c=>mdInline(c.trim()));
+      const body=rows.filter((r,k)=>!(k===1&&/^\|[\s:|-]+$/.test(r)));
+      h+='<table><thead><tr>'+cells(body[0]).map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+body.slice(1).map(r=>'<tr>'+cells(r).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';continue}
+    if(/^&gt;\s?/.test(l)){let b=[];while(i<L.length&&/^&gt;\s?/.test(L[i]))b.push(L[i++].replace(/^&gt;\s?/,''));h+='<blockquote>'+mdInline(b.join('<br>'))+'</blockquote>';continue}
+    if(/^\s*([-*]|\d+[.)])\s+/.test(l)){const ol=/^\s*\d/.test(l);let b=[];while(i<L.length&&/^\s*([-*]|\d+[.)])\s+/.test(L[i]))b.push(L[i++].replace(/^\s*([-*]|\d+[.)])\s+/,''));h+=(ol?'<ol>':'<ul>')+b.map(x=>'<li>'+mdInline(x)+'</li>').join('')+(ol?'</ol>':'</ul>');continue}
+    if(!l.trim()){i++;continue}
+    let b=[];while(i<L.length&&L[i].trim()&&!/^(#|\||```|&gt;|\s*([-*]|\d+[.)])\s)/.test(L[i]))b.push(L[i++]);
+    if(!b.length){b.push(L[i++])}
+    h+='<p>'+mdInline(b.join('<br>'))+'</p>'}
+  return h}
+async function loadReportText(f){
+  if(typeof sb!=='undefined'&&sb&&sb.storage){try{const {data,error}=await sb.storage.from('reports').download(f+'.md');if(!error&&data)return await data.text()}catch(e){}}
+  const r=await fetch('reports/'+f+'.md');if(!r.ok)throw 0;return r.text()}
+const RPF=['manager','dev','privacy','fb','ig','li','seo2','content','video','community','analyst','seo','ads','adsroi','conversion','audit'];const RPA={seo2:'seo'};const RPN={dev:'📨 رسالة المطوّر (هالة)',privacy:'🔒 سياسة الخصوصية — مسودة (دانا)',adsroi:'📊 دراسة جدوى الإعلانات (يزن)'};const rpCache={};
+function renderReports(){
+  const nm={};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' · ':'')+(a.title||a.name));
+  const ids=new Set(S.reports.map(r=>r._id));const files=RPF.filter(id=>!ids.has(id)&&(id!=='audit'||S.agents.some(a=>a._id==='audit'&&a.status==='review'))).map(id=>({_id:id,file:'reports/'+id+'.md'}));
+  const list=[...S.reports,...files];list.forEach(r=>{if(RPA[r._id])nm[r._id]=(nm[RPA[r._id]]||r._id)+' (2)';if(RPN[r._id])nm[r._id]=RPN[r._id]});const _l=list.sort((a,b)=>(AORD.indexOf(a._id)+99*(AORD.indexOf(a._id)<0))-(AORD.indexOf(b._id)+99*(AORD.indexOf(b._id)<0)));
+  $('tcR').textContent=list.length;
+  if(list.length&&!list.find(r=>r._id===rpSel))rpSel=list[0]._id;
+  $('lRp').innerHTML=list.map(r=>`<button data-rp="${esc(r._id)}" aria-pressed="${r._id===rpSel}">${esc(nm[r._id]||r.title||r._id)}</button>`).join('');
+  const r=list.find(x=>x._id===rpSel);
+  if(!r){$('rpBody').innerHTML='<div class="empty">لسا ما في تسليمات.</div>';return}
+  if(r.md!=null){$('rpBody').innerHTML=md(r.md);return}
+  if(rpCache[r._id]!=null){$('rpBody').innerHTML=md(rpCache[r._id]);return}
+  $('rpBody').innerHTML='<div class="empty">عم يحمّل…</div>';
+  loadReportText(r._id).then(t=>{rpCache[r._id]=t;if(rpSel===r._id)$('rpBody').innerHTML=md(t)}).catch(()=>{if(rpSel===r._id)$('rpBody').innerHTML='<div class="empty">ما قدرت أحمّل هالتسليم.</div>'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){rpSel=b.dataset.rp;renderReports();$('rpBody').scrollIntoView({block:'start',behavior:'smooth'})}});
+const renderAll=()=>{renderHome();renderPreview();renderAgents();renderReports();renderApprovals();renderTop();renderPosts();renderComments();renderFollowers();renderTasks()};
+
+/* forms */
+const F={
+ post:{col:'posts',title:'منشور',fields:[['title','العنوان','text',1],['date','التاريخ','date'],['platform','المنصة','sel',0,PL],['status','الحالة','sel',0,STL],['type','النوع (ريلز/صورة/ستوري)','text'],['views','مشاهدات','number'],['interactions','تفاعلات','number'],['comments','تعليقات','number'],['clicks','نقرات على الرابط','number'],['notes','ملاحظات','text',1]],def:()=>({date:today(),platform:'fbig',status:'idea'})},
+ comment:{col:'comments',title:'تعليق',fields:[['author','صاحب التعليق','text'],['platform','المنصة','sel',0,PL],['post','على أي منشور','text',1],['text','نص التعليق','area',1],['reply','الرد المقترح','area',1],['date','التاريخ','date'],['status','الحالة','sel',0,{new:'جديد',approved:'موافق عليه',posted:'تم الرد'}]],def:()=>({date:today(),platform:'fbig',status:'new'})},
+ follower:{col:'followers',title:'قراءة متابعين',fields:[['date','التاريخ','date'],['fb','فيسبوك','number'],['ig','إنستغرام','number'],['li','لينكد إن','number'],['note','ملاحظة','text',1]],def:()=>({date:today()})},
+ task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
+};
+function openForm(kind,id){
+  const cfg=F[kind], cur=id?S[cfg.col].find(x=>x._id===id):cfg.def();
+  if(!canEdit(cfg.col)){deny();return}
+  if(!cur)return;
+  const fld=([k,l,t,wide,opts])=>{const v=cur[k]??'';let h;
+    if(t==='sel')h=`<select name="${k}">${Object.entries(opts).map(([o,lab])=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(Array.isArray(lab)?lab[0]:lab)}</option>`).join('')}</select>`;
+    else if(t==='area')h=`<textarea name="${k}">${esc(v)}</textarea>`;
+    else h=`<input name="${k}" type="${t}" ${t==='number'?'inputmode="numeric" min="0"':''} value="${esc(v)}">`;
+    return `<label style="${wide?'grid-column:1/-1':''}">${esc(l)}${h}</label>`};
+  $('frm').innerHTML=`<h3>${id?'تعديل':'إضافة'} ${esc(cfg.title)}</h3><div class="fg">${cfg.fields.map(fld).join('')}</div><div class="dacts"><div class="row"><button class="pri" value="save">حفظ</button><button value="cancel" formnovalidate>إلغاء</button></div>${id?'<button value="del" class="ghost" style="color:var(--warn)">حذف</button>':''}</div>`;
+  const dlg=$('dlg');dlg.returnValue='';dlg.showModal();
+  dlg.onclose=async()=>{const act=dlg.returnValue;if(act!=='save'&&act!=='del')return;
+    if(!db){toast('الحفظ غير متاح هلأ');return}
+    try{const ref=id?db.collection(cfg.col).doc(id):db.collection(cfg.col).doc();
+      if(act==='del'){await ref.delete();toast('انحذف');return}
+      const data={};new FormData($('frm')).forEach((v,k)=>{const f=cfg.fields.find(x=>x[0]===k);data[k]=f&&f[2]==='number'?(v===''?'':num(v)):String(v).trim()});
+      if(kind==='task')data.done=!!cur.done;
+      await ref.set(data);toast('انحفظ')}catch(e){toast('ما انحفظ: '+(e&&e.code||'خطأ'))}};
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.new){openForm(b.dataset.new)}
+  else if(b.dataset.edit){openForm(b.dataset.edit,b.dataset.id)}
+  else if(b.dataset.cs){const id=b.dataset.id,c=S.comments.find(x=>x._id===id);if(!c||!db)return;if(!canEdit('comments')){deny();return}
+    const ta=document.querySelector(`[data-reply="${CSS.escape(id)}"]`);
+    try{await db.collection('comments').doc(id).update({status:b.dataset.cs,reply:ta?ta.value:c.reply});toast(b.dataset.cs==='approved'?'وافقت على الرد':'تعلّم «تم الرد»')}catch(err){toast('ما انحفظ')}}
+  else if(b.dataset.copy){const ta=document.querySelector(`[data-reply="${CSS.escape(b.dataset.copy)}"]`);try{await navigator.clipboard.writeText(ta?ta.value:'');toast('انسخ الرد')}catch(err){toast('النسخ مش مسموح هون')}}
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;
+  if(el.dataset.tk&&db){if(!canEdit('tasks')){deny();el.checked=!el.checked;return}try{await db.collection('tasks').doc(el.dataset.tk).update({done:el.checked})}catch(err){toast('ما انحفظ');el.checked=!el.checked}}
+  else if(el.dataset.reply&&db&&canEdit('comments')){const c=S.comments.find(x=>x._id===el.dataset.reply);if(c&&c.reply!==el.value){try{await db.collection('comments').doc(c._id).update({reply:el.value});toast('انحفظ الرد')}catch(err){toast('ما انحفظ')}}}
+  else if(['fPlat','fStat'].includes(el.id))renderPosts();
+  else if(el.id==='fCm')renderComments();
+  else if(el.id==='fTk')renderTasks();
+});
+
+/* ===== office scene (top-down open-plan) ===== */
+const VW=1600,VH=900;
+const P=(x,y)=>[x/VW*100,y/VH*100];
+/* seats: [x,y,facing deg] facing: 90=down,270=up,0=right,180=left */
+const SEAT={
+ manager:[800,105,90],
+ fb:[245,388,90], ig:[405,388,90], li:[245,632,270], seo:[405,632,270],
+ content:[785,388,90], video:[945,388,90], community:[785,632,270], analyst:[945,632,270],
+ ads:[1255,388,90], conversion:[1415,388,90], audit:[1255,632,270]
+};
+const DESKS=[['fb',170,420],['ig',330,420],['li',170,510],['seo',330,510],['content',710,420],['video',870,420],['community',710,510],['analyst',870,510],['ads',1180,420],['conversion',1340,420],['audit',1180,510],['',1340,510]];
+const SHIRT={manager:'#0b1f45',fb:'#1877f2',ig:'#d62976',li:'#0a66c2',seo:'#2f8f46',content:'#c0567a',video:'#e07b39',community:'#2f9e8f',analyst:'#5a5fc8',ads:'#b8456b',conversion:'#7b4fb0',audit:'#555c6b'};
+const HAIR={manager:'#2b2b2b',fb:'#3a2416',ig:'#111',li:'#6b4a2b',seo:'#2a1c14',content:'#5b3420',video:'#1f1a17',community:'#7a3f1d',analyst:'#3b2f26',ads:'#1b1b1b',conversion:'#6a3b22',audit:'#9a9a9a'};
+const SPOTS={
+ coffee:[[1330,770],[1385,790],[1440,770]], printer:[[640,760]], water:[[545,760]],
+ sofa:[[150,800],[230,800],[310,800]], meeting:[[1190,150],[1260,110],[1360,110],[1430,150],[1360,230],[1260,230]],
+ board:[[1500,170]], mgrVisit:[[760,215],[845,215]], saedDoor:[[190,325]], outbox:[[470,325]]
+};
+const TOPC=335, BOTC=670, AISLES=[95,595,1100,1535];
+const W={};let officeBuilt=false;
+function floorSVG(){
+ let d='';
+ const desk=(id,x,y)=>{const top=y<480;const mx=x+75,my=top?y+58:y+22;
+  return `<g><rect x="${x}" y="${y}" width="150" height="80" rx="6" fill="#c9a26e" stroke="#a7804f" stroke-width="2"/>
+  <rect x="${mx-34}" y="${my-6}" width="68" height="12" rx="3" fill="#20283a"/><rect id="mon-${id}" x="${mx-30}" y="${top?my-4:my-4}" width="60" height="8" rx="2" fill="#2d3c5c"/>
+  <rect x="${x+12}" y="${top?y+10:y+52}" width="30" height="18" rx="2" fill="#f4f4f4" transform="rotate(-6 ${x+27} ${y+20})"/>
+  <circle cx="${x+128}" cy="${top?y+20:y+60}" r="7" fill="#fff" stroke="#7a4f2a" stroke-width="2"/></g>`};
+ const chair=(x,y)=>`<g><circle cx="${x}" cy="${y}" r="24" fill="#2e3442"/><circle cx="${x}" cy="${y}" r="17" fill="#3d4557"/></g>`;
+ const plant=(x,y,r=22)=>`<g><circle cx="${x}" cy="${y}" r="${r+6}" fill="#b0703a"/><circle cx="${x-6}" cy="${y-5}" r="${r}" fill="#3f8f4a"/><circle cx="${x+8}" cy="${y+4}" r="${r*.8}" fill="#58a862"/></g>`;
+ d+=`<defs><pattern id="wood" width="120" height="30" patternUnits="userSpaceOnUse"><rect width="120" height="30" fill="#e3cfa9"/><rect width="120" height="1.5" y="28.5" fill="#cdb488"/><rect x="60" width="1.5" height="30" fill="#d2ba90"/></pattern>
+ <pattern id="carpet" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c8ced8"/><circle cx="6" cy="6" r="1" fill="#b8bfcb"/></pattern>
+ <pattern id="tile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#eef0f2"/><path d="M40 0H0V40" fill="none" stroke="#d7dbe0" stroke-width="1.5"/></pattern>
+ <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#bfe3f7" stop-opacity=".55"/><stop offset="1" stop-color="#e9f6fd" stop-opacity=".35"/></linearGradient></defs>
+ <rect width="${VW}" height="${VH}" fill="url(#wood)"/>`;
+ // outer walls + windows
+ d+=`<rect x="6" y="6" width="${VW-12}" height="${VH-12}" fill="none" stroke="#5b6475" stroke-width="12" rx="6"/>`;
+ [[420,560],[1000,1050]].forEach(([a,b])=>d+=`<rect x="${a}" y="2" width="${b-a}" height="10" fill="#9fd3ef"/>`);
+ for(let y=380;y<=640;y+=130)d+=`<rect x="2" y="${y}" width="10" height="90" fill="#9fd3ef"/><rect x="${VW-12}" y="${y}" width="10" height="90" fill="#9fd3ef"/>`;
+ // pods carpet
+ d+=`<rect x="130" y="350" width="420" height="300" rx="16" fill="url(#carpet)"/><rect x="670" y="350" width="420" height="300" rx="16" fill="url(#carpet)"/><rect x="1140" y="350" width="420" height="300" rx="16" fill="url(#carpet)"/>`;
+ d+=`<text x="340" y="372" text-anchor="middle" font-size="17" font-weight="800" fill="#4a5568">فريق المنصّات</text><text x="880" y="372" text-anchor="middle" font-size="17" font-weight="800" fill="#4a5568">فريق المحتوى والبيانات</text><text x="1350" y="372" text-anchor="middle" font-size="17" font-weight="800" fill="#4a5568">الإعلانات والتحويل والجودة</text>`;
+ // Saed office
+ d+=`<rect x="12" y="12" width="330" height="278" fill="#efe3cf"/><rect x="40" y="70" width="200" height="90" rx="8" fill="#6d4a2b"/><rect x="250" y="40" width="70" height="150" rx="10" fill="#8e6a48"/>${chair(140,200)}${plant(300,240)}
+ <path d="M12 290H140M240 290H342V12" stroke="#5b6475" stroke-width="10" fill="none"/><rect x="140" y="283" width="100" height="14" fill="#7a4f2a"/>
+ <circle id="saedLamp" cx="255" cy="270" r="9" fill="#555"/><text x="177" y="120" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">مكتب سائد</text><text x="177" y="146" text-anchor="middle" font-size="14" fill="#f3e6cf">الموافقات</text>`;
+ // publishing desk (human employee)
+ d+=`<rect x="380" y="200" width="190" height="70" rx="6" fill="#c9a26e" stroke="#a7804f" stroke-width="2"/><rect x="400" y="212" width="58" height="40" rx="3" fill="#fff" stroke="#bbb"/><rect id="outTray" x="470" y="212" width="80" height="40" rx="4" fill="#0b1f45"/><text x="510" y="238" text-anchor="middle" font-size="13" font-weight="800" fill="#d6ae5a">طابور النشر</text>${chair(475,170)}<text x="475" y="140" text-anchor="middle" font-size="14" font-weight="800" fill="#7a5a2e">مكتب موظفة النشر</text>`;
+ // manager glass office
+ d+=`<rect x="600" y="12" width="400" height="258" fill="url(#tile)"/><rect x="600" y="12" width="400" height="258" fill="url(#glass)"/><path d="M600 12V270H760M840 270H1000V12" stroke="#8fc4e3" stroke-width="7" fill="none"/>
+ <rect x="700" y="125" width="200" height="70" rx="8" fill="#0b1f45"/><rect x="765" y="128" width="70" height="12" rx="3" fill="#20283a"/><rect id="mon-manager" x="769" y="130" width="62" height="8" rx="2" fill="#2d3c5c"/>${chair(800,100)}${chair(760,222)}${chair(845,222)}${plant(965,50,18)}<text x="800" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#0b1f45">مكتب المدير</text>`;
+ // meeting room
+ d+=`<rect x="1060" y="12" width="528" height="288" fill="url(#tile)"/><path d="M1060 12V300H1160M1260 300H1588" stroke="#8fc4e3" stroke-width="7" fill="none"/><rect x="1060" y="12" width="528" height="288" fill="url(#glass)" opacity=".6"/>
+ <ellipse cx="1310" cy="170" rx="150" ry="62" fill="#6d4a2b"/>${[[1190,150],[1260,110],[1360,110],[1430,150],[1360,230],[1260,230]].map(([x,y])=>chair(x,y)).join('')}
+ <rect x="1540" y="70" width="16" height="200" rx="4" fill="#fff" stroke="#c7ccd4" stroke-width="3"/><path d="M1546 100l4 30M1546 150l5 40" stroke="#2f6fd0" stroke-width="3"/><text x="1310" y="176" text-anchor="middle" font-size="18" font-weight="900" fill="#f3e6cf">غرفة الاجتماعات</text>`;
+ // desks + chairs
+ DESKS.forEach(([id,x,y])=>{d+=desk(id||'spare',x,y);const top=y<480;d+=chair(x+75,top?y-32:y+112)});
+ // lounge
+ d+=`<rect x="40" y="700" width="420" height="180" rx="14" fill="#cbb79a" opacity=".55"/><rect x="70" y="830" width="300" height="40" rx="12" fill="#45556f"/><rect x="70" y="790" width="40" height="80" rx="12" fill="#45556f"/><rect x="330" y="790" width="40" height="80" rx="12" fill="#45556f"/><ellipse cx="220" cy="745" rx="70" ry="28" fill="#8e6a48"/>${plant(420,730)}<text x="220" y="752" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">ركن الاستراحة</text>`;
+ // printer + water
+ d+=`<rect x="610" y="700" width="62" height="44" rx="6" fill="#e7e9ee" stroke="#9aa3b2" stroke-width="2"/><rect x="618" y="690" width="46" height="12" fill="#fff" stroke="#bbb"/><text x="641" y="728" text-anchor="middle" font-size="12" font-weight="800" fill="#4a5568">طابعة</text><circle cx="545" cy="722" r="20" fill="#bfe3f7" stroke="#7fb3d1" stroke-width="3"/>`;
+ // kitchen
+ d+=`<rect x="1250" y="840" width="330" height="48" fill="#ececec" stroke="#b5b5b5" stroke-width="2"/><rect x="1270" y="846" width="44" height="34" rx="4" fill="#2b2b2b"/><circle cx="1292" cy="863" r="7" fill="#d6ae5a"/><rect x="1520" y="720" width="58" height="160" rx="6" fill="#dfe4ea" stroke="#aab3bf" stroke-width="2"/><rect x="1360" y="730" width="120" height="50" rx="10" fill="#8e6a48"/><text x="1400" y="830" text-anchor="middle" font-size="15" font-weight="800" fill="#4a5568">المطبخ والقهوة</text>`;
+ d+=plant(1110,640)+plant(620,650)+plant(30,330,18)+plant(1570,330,18)+plant(980,870,18);
+ return `<svg class="floor" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}</svg>`;
+}
+function buildOffice(){const o=$('office');if(!o)return;o.innerHTML=floorSVG()+`<div class="hud"><span>🏢 مكتب آفاق — تسويق</span><b id="oClock"></b><span id="oHud"></span></div>`;officeBuilt=true}
+function seatXY(id){const s=SEAT[id];return s?[s[0],s[1]]:[800,680]}
+function setPos(id,x,y,dur){const w=W[id];w.el.style.transitionDuration=(dur||0)+'s';const p=P(x,y);w.el.style.left=p[0]+'%';w.el.style.top=p[1]+'%';w.x=x;w.y=y}
+function face(id,deg){W[id].rot.style.transform=`rotate(${deg-90}deg)`}
+function routeTo(from,to){
+ const pts=[];const cy=y=>y<500?TOPC:BOTC;
+ const fc=cy(from[1]),tc=cy(to[1]);
+ const near=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])<60;
+ if(near(from,to))return [to];
+ pts.push([from[0],fc]);
+ if(fc!==tc){const ax=AISLES.reduce((b,a)=>Math.abs(a-from[0])+Math.abs(a-to[0])<Math.abs(b-from[0])+Math.abs(b-to[0])?a:b);pts.push([ax,fc]);pts.push([ax,tc])}
+ pts.push([to[0],tc]);pts.push(to);return pts;
+}
+function walkPath(id,pts,done){
+ const w=W[id];w.el.classList.add('walk');w.el.classList.remove('typing','alert','say');
+ const step=i=>{if(i>=pts.length){w.el.classList.remove('walk');done&&done();return}
+  const [x,y]=pts[i];const dx=x-w.x,dy=y-w.y,dist=Math.hypot(dx,dy);
+  if(dist<2){step(i+1);return}
+  face(id,Math.atan2(dy,dx)*180/Math.PI);const dur=dist/190;setPos(id,x,y,dur);
+  w.tm=setTimeout(()=>step(i+1),dur*1000+40)};
+ step(0);
+}
+function say(id,t,ms){const w=W[id];if(!w)return;w.bb.textContent=t;w.el.classList.add('say');clearTimeout(w.st);if(ms)w.st=setTimeout(()=>w.el.classList.remove('say'),ms)}
+function syncWk(id){const w=W[id],a=S.agents.find(x=>x._id===id);if(!w||!a||w.trip)return;
+  const st=a.status;w.el.classList.toggle('typing',st==='working');w.el.classList.toggle('alert',st==='review');w.el.classList.toggle('blocked',st==='blocked');
+  const mon=document.getElementById('mon-'+id);if(mon){mon.classList.toggle('mon-on',st==='working');mon.setAttribute('fill',st==='working'?'#3d6fc2':st==='review'?'#d6ae5a':'#2d3c5c')}
+  if(st==='review')w.bb.textContent='✋ بانتظار موافقتك';else if(st==='working'){w.bb.textContent=a.task||'شغّال';w.el.classList.add('say')}else if(st==='blocked')w.bb.textContent=a.task||'واقف';else w.el.classList.remove('say');
+  const s=SEAT[id];if(s)face(id,s[2]);
+}
+function renderOffice(){
+  if(!$('office'))return;if(!officeBuilt)buildOffice();
+  const o=$('office');
+  S.agents.forEach(a=>{const id=a._id;if(!SEAT[id])return;
+    if(!W[id]){const el=document.createElement('div');el.className='wk'+(id==='manager'?' mgr':'');el.tabIndex=0;
+      el.style.setProperty('--shirt',SHIRT[id]||'#4b6cb7');el.style.setProperty('--hair',HAIR[id]||'#333');
+      el.innerHTML='<div class="rot"><span class="ar l"></span><span class="ar r"></span><span class="sh"></span><span class="hd"></span><span class="pp"></span><span class="cup"></span></div><div class="bb"></div><span class="nm"></span>';
+      el.addEventListener('click',()=>{const c=document.getElementById('card-'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'center'})});
+      o.appendChild(el);W[id]={el,rot:el.querySelector('.rot'),bb:el.querySelector('.bb'),x:0,y:0,trip:null};const [x,y]=seatXY(id);setPos(id,x,y,0)}
+    const w=W[id];w.el.querySelector('.nm').textContent=(a.person||a.name||'');
+    w.el.setAttribute('aria-label',(a.person||'')+' — '+(a.title||a.name)+' — '+(AST[a.status]||''));w.el.title=(a.person||'')+' — '+(a.title||a.name);
+    syncWk(id)});
+  const pend=S.approvals.filter(x=>x.status==='pending').length,toPub=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done').length;
+  const l=document.getElementById('saedLamp');if(l){l.setAttribute('fill',pend?'#ff4d4d':'#555');l.classList.toggle('lamp-on',pend>0)}
+  const t=document.getElementById('outTray');if(t)t.setAttribute('fill',toPub?'#d6ae5a':'#0b1f45');
+  const h=$('oHud');if(h){const wk=S.agents.filter(a=>a.status==='working').length;h.textContent=`شغّالين: ${wk} · موافقات: ${pend}${toPub?' · للنشر: '+toPub:''}`}
+}
+function trip(id,dest,stay,text,opts={}){const w=W[id];if(!w||w.trip)return;
+  w.trip=true;w.el.classList.toggle('carry',!!opts.carry);w.el.classList.remove('coffee');
+  const home=seatXY(id);
+  walkPath(id,routeTo([w.x,w.y],dest),()=>{
+    if(opts.faceDeg!=null)face(id,opts.faceDeg);
+    if(opts.coffee)w.el.classList.add('coffee');
+    if(text)say(id,text,stay-300);
+    w.tm=setTimeout(()=>{if(opts.drop)w.el.classList.remove('carry');
+      walkPath(id,routeTo([w.x,w.y],home),()=>{w.trip=null;w.el.classList.remove('carry');setTimeout(()=>w.el.classList.remove('coffee'),4000);syncWk(id)})},stay)});
+}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let meetingAt=0;
+function officeTick(){
+  if(!officeBuilt||document.hidden)return;const h=location.hash.slice(1);if(h&&h!=='team')return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const pend=S.approvals.filter(x=>x.status==='pending'),toPub=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done');
+  const free=Object.keys(W).filter(id=>!W[id].trip);if(!free.length)return;
+  const working=free.filter(id=>(S.agents.find(a=>a._id===id)||{}).status==='working');
+  // stand-up meeting now and then when 3+ are working
+  if(working.length>=3&&Date.now()-meetingAt>70000&&Math.random()<.25){meetingAt=Date.now();
+    const crew=working.sort(()=>Math.random()-.5).slice(0,Math.min(4,working.length));if(W.manager&&!W.manager.trip)crew.push('manager');
+    crew.forEach((id,i)=>{const s=SPOTS.meeting[i%SPOTS.meeting.length];setTimeout(()=>trip(id,s,9000,i===0?'اجتماع سريع على الأولويات':(id==='manager'?'شو الوضع يا فريق؟':rnd(['خلّصت المسودة','عندي سؤال','بدي رأيكم'])),{faceDeg:Math.atan2(170-s[1],1310-s[0])*180/Math.PI}),i*500)});return}
+  const id=rnd(free),a=S.agents.find(x=>x._id===id);if(!a)return;
+  if(id==='manager'){if(pend.length&&Math.random()<.5){trip(id,SPOTS.saedDoor[0],3500,'سائد، عندك '+pend.length+' طلبات موافقة',{carry:true,faceDeg:270});return}
+    if(toPub.length&&Math.random()<.5){trip(id,SPOTS.outbox[0],3000,'حطّيت '+toPub.length+' بطابور النشر',{carry:true,drop:true,faceDeg:270});return}}
+  const r=Math.random();
+  if(a.status==='working'){
+    if(r<.22){const others=Object.keys(SEAT).filter(x=>x!==id&&W[x]&&!W[x].trip);if(others.length){const t=rnd(others),s=SEAT[t];trip(id,[s[0]+(s[0]<800?60:-60),s[1]],3200,rnd(['شوف هالمسودة','بدي رأيك هون','الرقم هاد مأكّد؟','بنوحّد الرابط؟']),{carry:true,faceDeg:s[0]<800?180:0})}}
+    else if(r<.32)trip(id,SPOTS.printer[0],2600,'عم بطبع المسودة',{faceDeg:270});
+    else if(r<.42){const m=rnd(SPOTS.mgrVisit);trip(id,m,3200,'سلّمت جزء للمدير',{carry:true,drop:true,faceDeg:270})}
+    else if(r<.5)trip(id,rnd(SPOTS.coffee),2600,'قهوة وبرجع ☕',{coffee:true,faceDeg:90});
+    else{const last=S.activity.filter(x=>x.agent===id).sort((p,q)=>String(q.at).localeCompare(String(p.at)))[0];say(id,(last&&last.text)||a.task||'شغّال',5000)}
+  }else if(a.status==='review'){if(r<.3)trip(id,rnd(SPOTS.mgrVisit),3000,'جاهز، بانتظار موافقة سائد',{carry:true,drop:true,faceDeg:270});else if(r<.45)trip(id,rnd(SPOTS.water),2500,'',{faceDeg:270})}
+  else if(id!=='audit'||r<.2){if(r<.35)trip(id,rnd(SPOTS.sofa),5000,rnd(['استراحة قصيرة','بستنّى المهمة الجاية']),{faceDeg:270});else if(r<.55)trip(id,rnd(SPOTS.coffee),3000,'☕',{coffee:true,faceDeg:90})}
+}
+setInterval(officeTick,1500);
+setInterval(()=>{const c=$('oClock');if(c)c.textContent=new Date().toLocaleTimeString('ar-JO',{hour:'2-digit',minute:'2-digit'})},1000);
+
+/* ===== approvals ===== */
+let seenAp=new Set(), apReady=false, audioCtx=null;
+addEventListener('pointerdown',()=>{try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}},{passive:true});
+try{seenAp=new Set(JSON.parse(localStorage.getItem('afaqSeenAp')||'[]'))}catch(e){}
+function beep(){try{if(!audioCtx||audioCtx.state!=='running')return;const t=audioCtx.currentTime;[0,.22,.44].forEach((d,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=i===2?1046:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(audioCtx.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
+function apCard(x,nm){const p=x.status==='pending';
+  return `<article class="ap ${p?'pending':''}" id="ap-${esc(x._id)}"><div class="ah"><span class="ti">${esc(x.title)}</span><span class="pill ${p?'review':x.status==='approved'?'done':'blocked'}">${p?'بانتظارك':x.status==='approved'?'موافق':'مرفوض'}</span></div>
+  <div class="who">من: ${esc(nm[x.agent]||x.agent)}${x.createdAt?' · '+esc(ago(x.createdAt)):''}${x.ref?` · <a href="#reports" data-rpgo="${esc(x.ref)}">التفاصيل بالتسليمات</a>`:''}</div>
+  <div class="sm">${esc(x.summary)}</div>${x.audit?`<div class="who" style="background:${x.audit==='ok'||x.audit==='fixed'?'#e7f6ee':x.audit==='fix'?'#fff6e0':'#fde8e8'};border-radius:8px;padding:6px 10px;color:#1b2438"><b>🔎 نزار (المدقق): ${x.audit==='ok'?'جاهز للموافقة':x.audit==='fixed'?'انعدّل حسب ملاحظاته — جاهز لقرارك':x.audit==='fix'?'بحاجة تعديل قبل الموافقة':'لا يُوافق عليه الآن'}</b>${x.auditNote?' — '+esc(x.auditNote):''}</div>`:''}${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
+  ${p?`<textarea data-apnote="${esc(x._id)}" placeholder="ملاحظة أو تعديل (اختياري)" aria-label="ملاحظة"></textarea><div class="acts"><button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(x._id)}">✗ مش موافق</button></div>`
+  :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ نفّذتها موظفة النشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 بانتظار موظفة النشر</b>${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
+function tl(x){const st=x.publish==='done'?3:x.stage==='ready'?2:1;const L=['وافقت','الفريق شغّال','جاهز للنشر','انتشر'];
+  return `<div class="tl" role="list">${L.map((l,i)=>`<span role="listitem" class="${i<=st?'on':''}${i===st&&st<3?' cur':''}">${l}</span>`).join('')}</div>${x.stageNote?`<div class="who"><b>شو صار:</b> ${esc(x.stageNote)}</div>`:''}${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`}
+function agentNames(){const nm={};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' — ':'')+(a.title||a.name));return nm}
+function renderApprovals(){
+  const nm=agentNames();
+  const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  const done=S.approvals.filter(x=>x.status!=='pending').sort((a,b)=>String(b.decidedAt).localeCompare(String(a.decidedAt)));
+  $('bellN').textContent=pend.length;$('bell').classList.toggle('hot',pend.length>0);
+  $('bell').setAttribute('aria-label','طلبات الموافقة: '+pend.length);
+  const flow=done.filter(x=>x.status==='approved'&&x.publish!=='done'),rest=done.filter(x=>!(x.status==='approved'&&x.publish!=='done'));
+  $('lAp').innerHTML=`<div class="rp-list" style="margin-bottom:12px"><a class="pill review" href="#ap-sec-p">بانتظار قرارك: ${pend.length}</a><a class="pill working" href="#ap-sec-f">بعد موافقتك (قيد التنفيذ): ${flow.length}</a><a class="pill done" href="#ap-sec-d">منتهية: ${rest.length}</a></div>`
+   +'<h3 id="ap-sec-p" style="margin:8px 0">بانتظار قرارك</h3>'+(pend.length?pend.map(x=>apCard(x,nm)).join(''):'<div class="empty">ما في طلبات بانتظارك. 👌</div>')
+   +'<h3 id="ap-sec-f" style="margin:22px 0 8px">بعد موافقتك: شو عم يصير</h3>'+(flow.length?flow.map(x=>apCard(x,nm)).join(''):'<div class="empty">ما في إشي قيد التنفيذ.</div>')
+   +(rest.length?'<h3 id="ap-sec-d" style="margin:22px 0 8px">منتهية أو مرفوضة</h3>'+rest.map(x=>apCard(x,nm)).join(''):'');
+  renderOffice();
+  if(!S._apLoaded)return;
+  const fresh=pend.filter(x=>!seenAp.has(x._id));
+  if(apReady&&fresh.length)showAlarm(fresh);
+  if(!apReady){apReady=true;if(pend.length)showAlarm(pend,true)}
+}
+function showAlarm(list,initial){
+  if(ME.role!=='owner')return;
+  const nm=agentNames(),x=list[0];
+  $('alarm').innerHTML=`<h3>🔔 ${initial?'عندك '+list.length+' طلبات موافقة':'طلب موافقة جديد'}</h3><p><b>${esc(x.title)}</b><br><span style="opacity:.8">من ${esc(nm[x.agent]||x.agent)}</span></p>${list.length>1?`<p style="opacity:.8">و${list.length-1} طلبات ثانية</p>`:''}
+  <div class="acts">${list.length===1&&!initial?`<button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(x._id)}">✗ مش موافق</button>`:''}<button data-alarm="open">افتح الموافقات</button><button class="ghost" style="color:#fff" data-alarm="later">بعدين</button></div>`;
+  $('alarm').classList.add('on');beep();
+  list.forEach(y=>seenAp.add(y._id));try{localStorage.setItem('afaqSeenAp',JSON.stringify([...seenAp]))}catch(e){}
+}
+async function decide(id,dec,btn){
+  if(!db){toast('الحفظ غير متاح هلأ');return}
+  if(ME.role!=='owner'){deny();return}
+  const x=S.approvals.find(a=>a._id===id);if(!x)return;
+  const ta=document.querySelector(`[data-apnote="${CSS.escape(id)}"]`);const note=ta?ta.value.trim():'';
+  btn&&(btn.disabled=true);
+  try{await db.rpc('decide_approval',{p_id:id,p_status:dec,p_note:note});
+    db.refresh(['approvals','activity']);
+    toast('القرار انحفظ، والفريق بيشتغل عليه بالدورة الجاية');$('alarm').classList.remove('on');
+  }catch(e){toast('ما انحفظ: '+(e&&e.code||'خطأ'));btn&&(btn.disabled=false)}
+}
+document.addEventListener('click',async e=>{const pb=e.target.closest('[data-pub]');if(pb&&db){if(!(ME.role==='owner'||ME.role==='publisher')){deny();return}const id=pb.dataset.pub,inp=document.querySelector(`[data-plink="${CSS.escape(id)}"]`),lk=inp?inp.value.trim():'';pb.disabled=true;
+  try{await db.rpc('mark_published',{p_id:id,p_link:/^https:\/\//.test(lk)?lk:''});db.refresh(['approvals','activity']);toast('تعلّم «انتشر»')}catch(err){toast('ما انحفظ');pb.disabled=false}return}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apd],[data-alarm],[data-rpgo]');if(!b)return;
+  if(b.dataset.apd)decide(b.dataset.id,b.dataset.apd,b);
+  else if(b.dataset.alarm){$('alarm').classList.remove('on');if(b.dataset.alarm==='open')location.hash='#home'}
+  else if(b.dataset.rpgo){rpSel=b.dataset.rpgo;setTimeout(renderReports,0)}});
+
+
+/* ===== previews ===== */
+let PV=null;
+const PLN={fb:'فيسبوك',ig:'إنستغرام',li:'لينكد إن',story:'ستوري',reel:'ريل'};
+function capHtml(t){return esc(t||'')}
+function mockFB(p){return `<div class="mk fb"><span class="tag" style="background:#1877f2">فيسبوك</span><div class="mh"><span class="av" style="background-image:url(logo.png)"></span><div><div class="mn">آفاق الإنجاز للحلول التعليمية - Aspf</div><div class="ms">${esc(p.date||'')} · 🌐</div></div></div><div class="cap">${capHtml(p.captions.fb)}</div><button class="more" data-more>عرض المزيد</button>${imgs(p)}<div class="bar"><span>👍 أعجبني</span><span>💬 تعليق</span><span>↪ مشاركة</span></div>${cpy(p,'fb')}</div>`}
+function mockIG(p){return `<div class="mk ig"><span class="tag" style="background:#d62976">إنستغرام</span><div class="mh"><span class="av" style="background-image:url(logo.png)"></span><div class="mn" style="direction:ltr">educationservices.aspf</div></div>${imgs(p)}<div class="bar" style="justify-content:flex-start;gap:16px;padding-inline:12px;border:0"><span>♡</span><span>💬</span><span>➤</span></div><div class="cap"><b style="direction:ltr">educationservices.aspf</b>${capHtml(p.captions.ig)}</div><button class="more" data-more>المزيد</button>${cpy(p,'ig')}</div>`}
+function mockLI(p){return `<div class="mk li"><span class="tag" style="background:#0a66c2">لينكد إن</span><div class="mh"><span class="av" style="background-image:url(logo.png)"></span><div><div class="mn">آفاق الإنجاز للحلول التعليمية - Aspf</div><div class="ms">صفحة شركة · ${esc(p.date||'')}</div></div></div><div class="cap">${capHtml(p.captions.li)}</div><button class="more" data-more>…المزيد</button>${imgs(p)}<div class="bar"><span>👍 تفاعل</span><span>💬 تعليق</span><span>🔁 إعادة نشر</span></div>${p.firstComment?`<div class="cap" style="background:#f3f2ef;margin:0 10px 10px;border-radius:8px;padding:8px"><b>أول تعليق:</b>\n${capHtml(p.firstComment)}</div>`:''}${cpy(p,'li')}</div>`}
+function phone(p){return `<div><div class="phone"><div class="scr">${(p.images||[]).map(i=>`<img src="${esc(pvSrc(i))}" alt="" loading="lazy">`).join('')}</div></div>${p.captions&&(p.captions.ig||p.captions.fb)?cpy(p,p.captions.ig?'ig':'fb'):''}</div>`}
+function imgs(p){const im=(p.images||[]).filter(i=>!/strip/i.test(i));return im.length?`<div class="imgs">${im.map(i=>`<img src="${esc(pvSrc(i))}" alt="" loading="lazy">`).join('')}</div>`:''}
+function cpy(p,k){return p.captions&&p.captions[k]?`<div class="cpy" style="padding:0 10px 10px"><button class="ghost" data-cpy="${esc(p.id)}|${k}">نسخ نص ${PLN[k]||k}</button>${k==='li'&&p.firstComment?`<button class="ghost" data-cpy="${esc(p.id)}|first">نسخ أول تعليق</button>`:''}</div>`:''}
+let PVURL={};
+const pvKey=i=>'pv__'+String(i).replace(/\//g,'__');
+function pvSrc(i){return PVURL[i]||('previews/'+i)}
+async function loadPreviews(){
+  if(typeof sb!=='undefined'&&sb&&sb.storage){try{const st=sb.storage.from('reports');const {data,error}=await st.download('pv__manifest.json');
+    if(!error&&data){const j=JSON.parse(await data.text());const all=[...new Set(j.flatMap(p=>p.images||[]))];
+      if(all.length){const r=await st.createSignedUrls(all.map(pvKey),3600*6);(r.data||[]).forEach((x,k)=>{if(x&&x.signedUrl)PVURL[all[k]]=x.signedUrl})}
+      return j}}catch(e){}}
+  const r=await fetch('previews/manifest.json');if(!r.ok)throw 0;return r.json()}
+function renderPreview(){
+  if(!$('lPv'))return;
+  if(!PV){loadPreviews().then(j=>{PV=Array.isArray(j)?j:[];renderPreview()}).catch(()=>{PV=[];$('lPv').innerHTML='<div class="empty">عمر عم يجهّز التصاميم، بترجع تشوفها هون أول ما تخلص.</div>'});return}
+  $('tcP').textContent=PV.length;
+  $('lPv').innerHTML=PV.length?PV.map(p=>{p.captions=p.captions||{};const pl=p.platforms||[];let m='';
+    if(p.format==='story'||p.format==='reel'){m+=phone(p);const strip=(p.images||[]).find(i=>/strip/i.test(i));if(strip)m+=`<img class="strip" src="${esc(pvSrc(strip))}" alt="ستوري بورد">`}
+    if(p.format!=='story'){if(pl.includes('fb')&&p.format!=='reel')m+=mockFB(p);if(pl.includes('ig')&&p.format!=='reel')m+=mockIG(p);if(pl.includes('li'))m+=mockLI(p);if(p.format==='reel'){if(p.captions.fb)m+=`<div class="mk fb"><span class="tag" style="background:#1877f2">نص الريل — فيسبوك</span><div class="cap open">${capHtml(p.captions.fb)}</div>${cpy(p,'fb')}</div>`;if(p.captions.ig)m+=`<div class="mk ig"><span class="tag" style="background:#d62976">نص الريل — إنستغرام</span><div class="cap open">${capHtml(p.captions.ig)}</div>${cpy(p,'ig')}</div>`}}
+    return `<article class="pv"><div class="ph"><span class="pt">${esc(p.title||p.id)}</span><span class="pd">${esc(p.date||'')} · ${pl.map(x=>PLN[x]||x).join(' + ')}</span></div>${(p.pending&&p.pending.length)?`<div class="pend"><b>ناقص قبل النشر:</b> ${p.pending.map(esc).join(' · ')}</div>`:''}${p.notes?`<div class="notes"><b>لموظفة النشر:</b> ${esc(p.notes)}</div>`:''}<div class="mocks">${m}</div></article>`}).join(''):'<div class="empty">لسا ما في معاينات.</div>';
+}
+document.addEventListener('click',async e=>{const m=e.target.closest('[data-more]');if(m){const c=m.previousElementSibling;c.classList.toggle('open');m.textContent=c.classList.contains('open')?'أقل':'المزيد';return}
+  const c=e.target.closest('[data-cpy]');if(c&&PV){const [id,k]=c.dataset.cpy.split('|');const p=PV.find(x=>x.id===id);const t=k==='first'?p.firstComment:(p.captions||{})[k];try{await navigator.clipboard.writeText(t||'');toast('انسخ النص')}catch(err){toast('النسخ مش مسموح هون')}}});
+
+
+/* ===== home / inbox ===== */
+const RPFILE={manager:'manager',content:'content',video:'video',community:'community',analyst:'analyst',seo:'seo',seo2:'seo2',ads:'ads',adsroi:'adsroi',conversion:'conversion',fb:'fb',ig:'ig',li:'li',dev:'dev',privacy:'privacy',audit:'audit'};
+const VERD={ok:['ok','المدقق: جاهز'],fixed:['ok','المدقق: انعدّل وجاهز'],fix:['fix','المدقق: بدّه تعديل'],no:['no','المدقق: مش هلأ']};
+function initials(a){return (a&&a.person?a.person[0]:'؟')}
+function homeRow(x){const a=S.agents.find(g=>g._id===x.agent)||{};const p=x.status==='pending';const v=VERD[x.audit];
+  const st=x.publish==='done'?3:x.stage==='ready'?2:1;
+  return `<div class="hr ${p?'pend':''}"><span class="dot" style="background:${SHIRT[x.agent]||'#556'}" aria-hidden="true">${esc(initials(a))}</span>
+   <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc((a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار موظفة النشر':'⚙️ الفريق شغّال'}</span>`:''}</div>
+   ${!p&&x.status==='approved'?`<div class="mini">${[0,1,2,3].map(i=>`<i class="${i<st?'on':i===st&&st<3?'cur':i===3&&st===3?'on':''}"></i>`).join('')}</div>`:''}</div>
+   <div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button>${p?`<button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-det="${esc(x._id)}" data-rej="1">✗ مش موافق</button>`:''}</div></div>`}
+function renderHome(){if(!$('hmPend'))return;
+  const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  const flow=S.approvals.filter(x=>x.status!=='pending').sort((a,b)=>(a.publish==='done')-(b.publish==='done')||String(b.decidedAt).localeCompare(String(a.decidedAt)));
+  $('hmP').textContent=pend.length;$('hmF').textContent=flow.filter(x=>x.status==='approved'&&x.publish!=='done').length;$('hmD').textContent=flow.filter(x=>x.publish==='done'||x.status==='rejected').length;$('tcH').textContent=pend.length;
+  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<div class="empty">ما في إشي بانتظارك هلأ. 👌</div>';
+  $('hmFlow').innerHTML=flow.length?flow.map(homeRow).join(''):'<div class="empty">لسا ما وافقت على إشي.</div>';
+  const wk=S.agents.filter(a=>a.status==='working').length;
+  const T=[['#team','🏢 المكتب والفريق',`مين شغّال وعلى شو، وسجل النشاط لحظة بلحظة`,wk?wk+' شغّال':''],['#preview','👁️ المعاينة','شكل كل منشور على فيسبوك وإنستغرام ولينكد إن قبل النشر',$('tcP')?$('tcP').textContent:''],['#reports','📄 التسليمات','الخطط والتقارير الكاملة لكل موظف، ورسالة المطوّر وسياسة الخصوصية',$('tcR')?$('tcR').textContent:''],['#approvals','✅ كل الموافقات','السجل الكامل: الجديد والمنفّذ والمرفوض',S.approvals.length],['#followers','📈 المتابعين والأهداف','أهداف الأسبوع وقراءة كل أحد',''],['#posts','📰 المنشورات','المنشور وأرقامه (مشاهدات، تفاعل، نقرات)',S.posts.length],['#comments','💬 التعليقات','تعليقات بانتظار رد، مع الرد المقترح',S.comments.filter(c=>c.status!=='posted').length],['#tasks','📋 المهام','المهام المفتوحة ومين مسؤول عنها',S.tasks.filter(t=>!t.done).length]];
+  $('hmMap').innerHTML=T.map(([h,t,d,n])=>`<a class="tile" href="${h}"><span class="ti">${t}${n!==''&&n!=null?`<span class="n">${esc(n)}</span>`:''}</span><span class="ds">${d}</span></a>`).join('');
+}
+async function openDetails(id,rej){const x=S.approvals.find(a=>a._id===id);if(!x)return;const a=S.agents.find(g=>g._id===x.agent)||{};const v=VERD[x.audit];
+  const p=x.status==='pending';const pv=(x.where==='#preview'||x.ref==='content')&&Array.isArray(PV)?PV:[];
+  $('drwB').innerHTML=`<div class="dh"><div><h3 id="drwT">${esc(x.title)}</h3><div class="who">${esc((a.person||'')+' — '+(a.title||''))}</div></div><button class="ghost" data-drwclose aria-label="إغلاق">✕</button></div>
+   <div class="sm" style="background:#f5f7fb;border-radius:10px;padding:10px 12px">${esc(x.summary)}</div>
+   ${v?`<div class="who"><span class="vchip ${v[0]}">${v[1]}</span> ${esc(x.auditNote||'')}</div>`:''}
+   ${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
+   ${x.stageNote?`<div class="who"><b>شو صار:</b> ${esc(x.stageNote)}</div>`:''}
+   ${pv.length?`<div><b>التصاميم:</b><div class="pvimgs">${pv.flatMap(q=>(q.images||[]).filter(i=>!/strip/.test(i)).slice(0,3)).map(i=>`<img src="${esc(pvSrc(i))}" alt="" loading="lazy">`).join('')}</div></div>`:''}
+   <div><b>الشغل الكامل:</b><article class="md" id="drwMd"><div class="empty">عم يحمّل…</div></article></div>
+   ${p?`<textarea data-apnote="${esc(id)}" placeholder="${rej?'ليش مش موافق؟ شو بدك يتغيّر؟':'ملاحظة أو تعديل (اختياري)'}" aria-label="ملاحظة"></textarea><div class="acts"><button class="ok" data-apd="approved" data-id="${esc(id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(id)}">✗ مش موافق</button><button class="ghost" data-drwclose>بعدين</button></div>`:`<div class="acts"><button class="ghost" data-drwclose>إغلاق</button></div>`}`;
+  const d=$('drw');if(!d.open)d.showModal();if(rej){const ta=d.querySelector('textarea');ta&&ta.focus()}
+  const f=RPFILE[x.ref]||RPFILE[x.agent];
+  if(!f){$('drwMd').innerHTML='<div class="empty">ما في ملف مرفق.</div>';return}
+  const dbr=S.reports.find(r=>r._id===f);if(dbr&&dbr.md!=null){$('drwMd').innerHTML=md(String(dbr.md));return}
+  try{const t=rpCache[f]!=null?rpCache[f]:await loadReportText(f);rpCache[f]=t;$('drwMd').innerHTML=md(t)}catch(e){$('drwMd').innerHTML='<div class="empty">ما قدرت أحمّل الملف.</div>'}
+}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(d){openDetails(d.dataset.det,!!d.dataset.rej);return}
+  if(e.target.closest('[data-drwclose]')){$('drw').close();return}
+  if(e.target.closest('#drw [data-apd]'))setTimeout(()=>{if($('drw').open)$('drw').close()},400)});
+
+/* tabs on hash */
+const views=['home','team','approvals','preview','reports','posts','comments','followers','tasks'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'home';
+  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
+  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current'));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',route);route();
+renderAll();
+
+/* ===== login (Supabase magic link) + data ===== */
+const CFG=window.AFAQ_CONFIG||{};
+const authMsg=(t,bad)=>{const m=$('authMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)};
+const lock=on=>{document.body.classList.toggle('locked',on);$('auth').hidden=!on};
+function isSecretKey(k){if(/^sb_secret_/.test(k))return true;
+  try{const p=JSON.parse(atob(String(k).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p&&p.role==='service_role'}catch(e){return false}}
+function setupProblem(){
+  const u=String(CFG.SUPABASE_URL||''),k=String(CFG.SUPABASE_ANON_KEY||'');
+  if(!/^https:\/\/[^\s/]+/.test(u)||u==='SUPABASE_URL')return 'الإعداد ناقص: حط رابط مشروع Supabase بملف js/config.js (SUPABASE_URL).';
+  if(!k||k==='SUPABASE_ANON_KEY')return 'الإعداد ناقص: حط المفتاح العام (anon) بملف js/config.js (SUPABASE_ANON_KEY).';
+  if(isSecretKey(k))return '⚠️ المفتاح بملف js/config.js هو مفتاح سرّي (service_role). شيله فوراً وحط المفتاح العام anon، وغيّر المفتاح السري من لوحة Supabase.';
+  if(!window.supabase||!window.supabase.createClient||!window.SBDB)return 'ما قدرت أحمّل مكتبة Supabase. تأكد من الاتصال بالإنترنت وحدّث الصفحة.';
+  return ''}
+let entered=false;
+async function enter(session){
+  if(entered)return;entered=true;
+  const email=String(session&&session.user&&session.user.email||'').toLowerCase();
+  let row=null,err=null;
+  try{const r=await sb.from('members').select('role,name').eq('email',email).maybeSingle();row=r.data;err=r.error}catch(e){err=e}
+  if(err||!row||!row.role){entered=false;
+    $('authForm').hidden=true;$('otpForm').hidden=true;$('authOut').hidden=false;
+    authMsg(err?'ما قدرت أتحقق من صلاحيتك هلأ. حدّث الصفحة بعد شوي.':'الإيميل '+email+' مش مضاف للوحة.\nاطلب من سائد يضيفك، وبعدها حدّث الصفحة.',true);return}
+  ME={role:row.role,name:row.name||'',email};
+  document.body.dataset.role=ME.role;
+  $('meName').textContent=ME.name||email;$('meRole').textContent=ROLE_AR[ME.role]||ME.role;
+  $('hmHi').textContent='أهلاً '+(ME.name||'')+' 👋';
+  $('roNote').textContent=ME.role==='viewer'?'👁️ إنت بوضع المشاهدة: بتشوف كل إشي، بس ما بتقدر تعدّل أو توافق.':ME.role==='publisher'?'📤 صلاحيتك: تعلّمي «تم النشر» على الموافَق عليه، وتسجّلي الأرقام والتعليقات والمتابعين. قرارات الموافقة لسائد بس.':'';
+  if(/access_token|refresh_token|error_description|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#home');
+  lock(false);route();renderAll();
+  db=SBDB.create(sb);startData();
+}
+function startData(){
+  const timer=setTimeout(()=>{$('status').textContent='البيانات ما وصلت لسا — جرّب بعد شوي.'},10000);
+  const got=new Set();
+  for(const col of ['posts','comments','tasks','followers','agents','activity','reports','approvals','kpis']){
+    db.collection(col).onSnapshot(snap=>{
+      S[col]=snap.docs.map(d=>Object.assign({_id:d.id},d.data()));
+      if(!snap.metadata.fromCache){got.add(col);if(got.size>=9){clearTimeout(timer);$('status').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}}
+      if(col==='posts'||col==='comments'||col==='tasks')renderTop();
+      ({posts:renderPosts,comments:renderComments,tasks:()=>{renderTasks();renderAgents();renderHome()},followers:renderFollowers,agents:()=>{renderAgents();renderReports();renderOffice();renderHome()},activity:renderAgents,reports:renderReports,approvals:()=>{S._apLoaded=true;renderApprovals();renderAgents();renderHome()},kpis:renderKpis})[col]();
+    },err=>{clearTimeout(timer);$('status').textContent='صار خطأ بتحميل البيانات ('+(err&&err.code||'')+').'});
+  }
+}
+let leaving=false;
+async function signOut(){leaving=true;try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('afaqSeenAp')}catch(e){}location.replace(location.pathname)}
+$('logout').addEventListener('click',signOut);
+$('authOut').addEventListener('click',signOut);
+let otpEmail='';
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();
+  const email=$('authEmail').value.trim().toLowerCase();if(!email)return;
+  const b=$('authBtn');b.disabled=true;authMsg('عم نبعت الرابط…');
+  try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)throw error;otpEmail=email;
+    authMsg('بعتنالك رابط دخول على '+email+'.\nافتحه من نفس الجهاز والمتصفح. إذا الإيميل فيه رمز أرقام، اكتبه تحت.');$('otpForm').hidden=false}
+  catch(err){authMsg('ما قدرت أبعث الرابط: '+((err&&err.message)||'خطأ')+(err&&err.status===429?' (كثير طلبات — استنّى شوي وجرّب)':''),true)}
+  finally{setTimeout(()=>{b.disabled=false},30000)}});
+$('otpForm').addEventListener('submit',async e=>{e.preventDefault();
+  const token=$('otpCode').value.trim();if(!otpEmail||!token)return;authMsg('عم نتحقق…');
+  try{const {data,error}=await sb.auth.verifyOtp({email:otpEmail,token,type:'email'});if(error)throw error;if(data&&data.session)enter(data.session)}
+  catch(err){authMsg('الرمز مش صحيح أو انتهى. اطلب رابط جديد.',true)}});
+(async()=>{
+  lock(true);
+  const prob=setupProblem();if(prob){authMsg(prob,true);return}
+  const hp=new URLSearchParams(location.hash.slice(1));
+  const linkErr=hp.get('error_description');
+  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='SIGNED_OUT'){if(entered&&!leaving)location.replace(location.pathname);return}
+    if(session&&!entered)setTimeout(()=>enter(session),0)});
+  let session=null;
+  try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(session){enter(session);return}
+  $('authForm').hidden=false;
+  if(linkErr){authMsg('رابط الدخول ما زبط ('+linkErr+'). اطلب رابط جديد.',true);history.replaceState(null,'',location.pathname+location.search)}
+  else authMsg('');
+})();
+})();

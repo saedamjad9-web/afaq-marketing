@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+<link rel="icon" href="logo.png">
+<title>مركز تسويق آفاق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: work tool, calm and exact, Arabic newsroom desk.
+   IDEA: an agency "content board" — the week's finding on top, then the queue of work.
+   PICTURE: a views bar-strip of every post, coloured by platform, in the header band.
+   COLOUR and TYPE: Afaq brand navy field + gold accent; Cairo 500–900.
+   LAYOUT: navy band (finding, figures, bar strip) → tabs → one working view at a time. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b1120);--card:light-dark(#fff,#121b30);--ink:light-dark(#14213d,#e9edf5);--mute:light-dark(#5d6a82,#9aa7c0);--line:light-dark(#e4e2da,#24304b);--navy:#0b1f45;--gold:#d6ae5a;--goldd:light-dark(#9a7424,#e7be62);--fb:#3b6fd8;--ig:#c2407a;--li:#0a7bb8;--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a8550b,#f2a65a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] button.pri{background:var(--gold);color:#0b1f45;border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<style>
+/* ===== login + roles (standalone) ===== */
+body.locked header.top,body.locked nav.tabs,body.locked .view,body.locked .alarm,body.locked .toast:not(.on){display:none!important}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--navy)}
+.auth[hidden]{display:none}
+.auth-card{width:min(440px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:26px 24px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:5px solid var(--gold)}
+.auth-card .lg{display:flex;align-items:center;gap:12px}
+.auth-card .lg span{width:52px;height:52px;border-radius:12px;background:var(--navy) url(logo.png) center/80% no-repeat;flex:none}
+.auth-card .lg b{display:block;color:var(--goldd);font-size:15px}.auth-card .lg small{color:var(--mute);font-weight:700}
+.auth-card h1{margin:4px 0 0;font-size:26px;font-weight:900}
+.auth-card p{margin:0;color:var(--mute)}
+.auth-card form{display:grid;gap:8px}
+.auth-card form[hidden],.auth-card button[hidden]{display:none}
+.auth-card label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.auth-card input{width:100%;text-align:left}
+#authMsg{min-height:1.6em;font-weight:700;color:var(--ink);white-space:pre-line}#authMsg.bad{color:#b42318}
+.top .brand{flex-wrap:wrap}
+.top .me{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.top .me .rl{background:rgba(214,174,90,.18);color:var(--gold);border:1px solid rgba(214,174,90,.5);border-radius:20px;padding:1px 10px;font-weight:800}
+.top .me button{min-height:34px;padding:0 12px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+/* owner-only: approval decisions, task edits */
+body:not([data-role=owner]) [data-apd],body:not([data-role=owner]) [data-apnote],body:not([data-role=owner]) [data-rej],
+body:not([data-role=owner]) [data-new=task],body:not([data-role=owner]) [data-edit=task]{display:none!important}
+/* owner + publisher: publish queue, posts, comments, followers */
+body[data-role=viewer] [data-pub],body[data-role=viewer] [data-plink],body[data-role=viewer] [data-new],
+body[data-role=viewer] [data-edit],body[data-role=viewer] [data-cs]{display:none!important}
+.ro-note{display:none;background:#eef3fb;color:#1b2438;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 max(5vw,16px) 0}
+body[data-role=viewer] .ro-note,body[data-role=publisher] .ro-note{display:block}
+</style>
+<div class="auth" id="auth">
+  <div class="auth-card">
+    <div class="lg"><span aria-hidden="true"></span><div><b>آفاق الإنجاز للحلول التعليمية</b><small>مركز التسويق</small></div></div>
+    <h1>تسجيل الدخول</h1>
+    <p>اكتب إيميلك وبنبعتلك رابط دخول. ما في كلمة سر.</p>
+    <form id="authForm" hidden>
+      <label for="authEmail">الإيميل</label>
+      <input type="email" id="authEmail" required autocomplete="email" dir="ltr" placeholder="name@example.com">
+      <button class="pri" type="submit" id="authBtn">أرسل رابط الدخول</button>
+    </form>
+    <form id="otpForm" hidden>
+      <label for="otpCode">أو اكتب الرمز اللي وصلك بالإيميل</label>
+      <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" dir="ltr" pattern="[0-9]{6,10}" required>
+      <button type="submit">دخول بالرمز</button>
+    </form>
+    <p id="authMsg" role="status" aria-live="polite">جارٍ التحقق…</p>
+    <button type="button" id="authOut" hidden>تسجيل خروج وتجربة إيميل ثاني</button>
+  </div>
+</div>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.top .brand{display:flex;align-items:center;gap:12px;color:#cdd6ea;font-weight:700;font-size:15px}
+.top .brand b{color:var(--gold);font-size:17px}
+.top h1{font-size:clamp(28px,4.2vw,46px);line-height:1.15;margin:14px 0 6px;font-weight:900;text-wrap:balance;max-width:24ch}
+.top .sub{color:#c3cde2;margin:0 0 22px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(214,174,90,.35);border-radius:14px;padding:14px 16px}
+.kpi .n{font-size:clamp(26px,3.4vw,38px);font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
+.kpi .l{color:#c3cde2;font-size:14px}
+.kpi .d{color:var(--gold);font-size:13px;font-weight:700}
+.strip{margin-top:22px}
+.strip h2{font-size:16px;color:#e7be62;margin:0 0 10px;font-weight:800}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{color:#dfe6f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{height:14px;background:rgba(255,255,255,.08);border-radius:7px;overflow:hidden}
+.bar .fill{display:block;height:100%;border-radius:7px;background:var(--gold)}
+.bar .v{color:#fff;font-weight:800;text-align:left;direction:ltr}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:#c3cde2;font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.status{font-size:13px;color:#c3cde2;margin-top:14px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em}}
+</style>
+<header class="top band">
+  <div class="brand"><b>آفاق الإنجاز للحلول التعليمية</b><span>· مركز التسويق</span><span class="me"><span id="meName"></span><span class="rl" id="meRole"></span><button type="button" id="logout">خروج</button></span></div>
+  <h1 id="finding">مركز تسويق آفاق</h1>
+  <p class="sub" id="findingSub">أداء المنشورات، التعليقات بانتظار الرد، المتابعين، والمهام — بمكان واحد.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="kViews">—</div><div class="l">مشاهدات آخر 7 أيام</div><div class="d" id="kViewsD"></div></div>
+    <div class="kpi"><div class="n" id="kClicks">—</div><div class="l">نقرات على رابط التسجيل</div><div class="d" id="kClicksD"></div></div>
+    <div class="kpi"><div class="n" id="kComments">—</div><div class="l">تعليقات بانتظار الرد</div><div class="d" id="kCommentsD"></div></div>
+    <div class="kpi"><div class="n" id="kTasks">—</div><div class="l">مهام مفتوحة</div><div class="d" id="kTasksD"></div></div>
+  </div>
+  <div class="strip">
+    <h2>المشاهدات حسب المنشور</h2>
+    <div class="bars" id="bars"></div>
+    <div class="legend"><span><i style="background:var(--fb)"></i>فيسبوك</span><span><i style="background:var(--ig)"></i>إنستغرام</span><span><i style="background:var(--li)"></i>لينكد إن</span><span><i style="background:var(--gold)"></i>فيسبوك + إنستغرام</span></div>
+  </div>
+  <div class="status" id="status">جارٍ تحميل البيانات…</div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--mute);font-weight:800;padding:10px 16px;border-radius:10px;min-height:44px;display:flex;align-items:center;gap:8px}
+nav.tabs a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+nav.tabs .c{background:var(--gold);color:#0b1f45;border-radius:20px;font-size:12px;padding:0 8px;line-height:20px}
+.view{display:none}.view.on{display:block}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h2{margin:0;font-size:clamp(22px,2.6vw,30px);font-weight:900}
+.vh p{margin:2px 0 0;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px}
+textarea{width:100%;min-height:80px;resize:vertical}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:800;white-space:nowrap}
+td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px;color:#fff;white-space:nowrap;margin-inline-end:4px}
+.st{font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap;border:1px solid currentColor}
+.st.idea{color:var(--mute)}.st.ready{color:var(--warn)}.st.pub{color:var(--ok)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+.ghost{background:none;border:none;color:var(--goldd);min-height:36px;padding:0 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<nav class="tabs" id="tabs">
+  <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
+  <a href="#team">الفريق <span class="c" id="tcA">0</span></a>
+  <a href="#preview">المعاينة <span class="c" id="tcP">0</span></a>
+  <a href="#reports">التسليمات <span class="c" id="tcR">0</span></a>
+  <a href="#posts">المنشورات</a>
+  <a href="#comments">التعليقات <span class="c" id="tcC">0</span></a>
+  <a href="#followers">المتابعين والأهداف</a>
+  <a href="#tasks">المهام <span class="c" id="tcT">0</span></a>
+  <a href="#home" class="bell" id="bell">🔔 الموافقات <span class="c" id="bellN">0</span></a>
+</nav>
+<div class="alarm" id="alarm" role="alertdialog" aria-live="assertive"></div>
+<p class="ro-note" id="roNote"></p>
+
+<style>
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
+.ag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;position:relative}
+.ag.mgr{border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.ag .ah{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ag .an{font-weight:900;font-size:17px}.ag .ar{color:var(--mute);font-size:13px;line-height:1.6}
+.ag .at{font-size:14px;min-height:1.5em}
+.pill{font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill.idle{background:#e8ecf3;color:#5a6478}.pill.working{background:#fff3d6;color:#8a5a00}.pill.review{background:#e3ecff;color:#1d4ed8}.pill.blocked{background:#fde2e2;color:#a61b1b}.pill.done{background:#dcf5e6;color:#11643a}
+.pill.working::before{content:"";width:8px;height:8px;border-radius:50%;background:#d48a00;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pill.working::before{animation:none}}
+.ag .bar{height:6px;background:#e8ecf3;border-radius:6px;overflow:hidden}.ag .bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.ag .au{color:var(--mute);font-size:12px}
+.feed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;max-height:520px;overflow:auto}
+.fe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fe:last-child{border:0}.fe .fw{font-weight:800}.fe .ft{color:var(--mute);font-size:12px;direction:ltr;text-align:end}
+.fe .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--mute)}
+.fe.result .dot{background:#1a9a55}.fe.blocked .dot{background:#c23}.fe.start .dot{background:var(--gold)}
+</style>
+<style>
+.office{position:relative;width:100%;aspect-ratio:16/9;min-height:340px;border-radius:18px;overflow:hidden;margin-bottom:18px;background:#d9cbb2;border:1px solid var(--line);box-shadow:0 10px 30px rgba(11,31,69,.12)}
+.office>svg.floor{position:absolute;inset:0;width:100%;height:100%;display:block}
+.office .hud{position:absolute;bottom:1.4%;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:6;background:rgba(11,31,69,.88);color:#fff;border-radius:10px;padding:4px 10px;font-size:clamp(9px,1vw,12px);font-weight:800;display:flex;gap:10px;align-items:center}
+.office .hud b{color:#d6ae5a;direction:ltr;font-variant-numeric:tabular-nums}
+.mon-on{animation:scr 1.6s steps(2) infinite}
+@keyframes scr{50%{fill:#5c8fe0}}
+.lamp-on{animation:lmp 1s infinite}
+@keyframes lmp{50%{opacity:.25}}
+/* people (top-down) */
+.wk{position:absolute;width:3.3%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;transition-property:left,top;transition-timing-function:linear}
+.wk .rot{position:absolute;inset:0;transition:transform .35s ease}
+.wk .sh{position:absolute;left:8%;right:8%;top:30%;height:44%;border-radius:45% 45% 40% 40%;background:var(--shirt);box-shadow:0 3px 5px rgba(0,0,0,.25)}
+.wk .hd{position:absolute;left:30%;top:24%;width:40%;height:40%;border-radius:50%;background:#e2b58c;box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.wk .hd::before{content:"";position:absolute;inset:-6% -6% 34% -6%;border-radius:50% 50% 45% 45%;background:var(--hair)}
+.wk .ar{position:absolute;top:52%;width:16%;height:30%;border-radius:6px;background:var(--shirt);filter:brightness(.85)}
+.wk .ar.l{left:12%}.wk .ar.r{right:12%}
+.wk .ar::after{content:"";position:absolute;bottom:-14%;left:10%;width:80%;height:36%;border-radius:50%;background:#e2b58c}
+.wk.typing .ar.l{animation:typ .26s infinite alternate}.wk.typing .ar.r{animation:typ .26s .13s infinite alternate}
+@keyframes typ{to{transform:translateY(12%)}}
+.wk.walk .rot>.sh{animation:sway .4s infinite alternate ease-in-out}
+.wk.walk .ar.l{animation:swing .4s infinite alternate ease-in-out}.wk.walk .ar.r{animation:swing .4s .2s infinite alternate ease-in-out}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes swing{from{transform:translateY(-14%)}to{transform:translateY(14%)}}
+.wk .pp{display:none;position:absolute;left:34%;top:72%;width:32%;height:26%;background:#fff;border:1px solid #c9c9c9;border-radius:2px}
+.wk.carry .pp{display:block}
+.wk .cup{display:none;position:absolute;right:6%;top:70%;width:20%;height:20%;border-radius:50%;background:#fff;border:2px solid #7a4f2a}
+.wk.coffee .cup{display:block}
+.wk .nm{position:absolute;top:96%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(7px,.78vw,10.5px);font-weight:900;color:#0b1f45;background:rgba(255,255,255,.9);border-radius:6px;padding:0 5px;line-height:1.5;pointer-events:none}
+.wk .bb{position:absolute;bottom:102%;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #d9dfe9;border-radius:10px;padding:2px 8px;font-size:clamp(7px,.8vw,11px);font-weight:700;color:#1b2438;white-space:nowrap;max-width:min(220px,30vw);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,.15);opacity:0;transition:opacity .35s;pointer-events:none}
+.wk .bb::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+.wk.say .bb{opacity:1}
+.wk.alert .bb{opacity:1;background:#fff3d6;border-color:#d6ae5a}
+.wk.blocked .bb{opacity:1;background:#fde2e2}
+.wk.mgr .hd::after{content:"";position:absolute;left:28%;top:-30%;width:44%;height:26%;background:#d6ae5a;clip-path:polygon(0 100%,15% 0,35% 60%,50% 0,65% 60%,85% 0,100% 100%)}
+.wk:focus-visible{outline:3px solid var(--gold);border-radius:50%}
+.wk:hover .bb{opacity:1}
+@media (prefers-reduced-motion:reduce){.wk,.wk .rot{transition:none!important}.wk *,.mon-on,.lamp-on{animation:none!important}}
+.officeWrap{overflow-x:auto;border-radius:18px;margin-bottom:18px;-webkit-overflow-scrolling:touch}.officeWrap .office{margin-bottom:0;min-width:860px}
+
+/* approvals */
+.bell{position:relative;margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:6px;border-radius:10px;padding:8px 14px;min-height:44px;font-weight:900;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.bell.hot{background:#fff3d6;border-color:#d6ae5a;animation:shake 1.6s infinite}
+@keyframes shake{0%,86%,100%{transform:none}88%{transform:rotate(-6deg)}92%{transform:rotate(6deg)}96%{transform:rotate(-3deg)}}
+.ap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;gap:8px}
+.ap.pending{border-color:#d6ae5a;box-shadow:inset 4px 0 0 #d6ae5a}
+.ap .ah{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ap .ti{font-weight:900;font-size:17px}.ap .who{color:var(--mute);font-size:13px}
+.ap .sm{white-space:pre-wrap;line-height:1.8}
+.ap .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ap textarea{min-height:44px;width:100%}
+.ok{background:#11643a;color:#fff;border-color:#11643a}.no{background:#fff;color:#a61b1b;border-color:#a61b1b}
+.tl{display:flex;gap:4px;flex-wrap:wrap}.tl span{flex:1;min-width:90px;text-align:center;font-size:12px;font-weight:800;padding:6px 4px;border-radius:8px;background:#eef0f4;color:#8a93a6;position:relative}
+.tl span.on{background:#dcf5e6;color:#11643a}.tl span.cur{background:#fff3d6;color:#8a5a00;box-shadow:inset 0 0 0 2px #d6ae5a}
+.pubq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f3f6fb;border:1px dashed #9fb3d1;border-radius:10px;padding:8px 10px}.pubq input{flex:1;min-width:180px}
+.alarm{position:fixed;inset-inline-end:16px;top:16px;z-index:30;width:min(420px,92vw);background:#0b1f45;color:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:none;gap:10px}
+.alarm.on{display:grid;animation:drop .35s ease-out}
+@keyframes drop{from{transform:translateY(-20px);opacity:0}}
+.alarm h3{margin:0;color:#d6ae5a;font-size:18px}.alarm p{margin:0;line-height:1.7}
+.alarm .acts{display:flex;gap:8px;flex-wrap:wrap}
+.alarm button{min-height:44px;color:#0b1f45}.alarm .ok{color:#fff}.alarm .no{color:#a61b1b}
+
+.ag .ap-p{font-size:13px;color:var(--gold);font-weight:900}
+.ag ul{margin:0;padding-inline-start:18px;color:var(--mute);font-size:13px;line-height:1.7}
+</style>
+<style>
+.hm-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.hm-k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;text-decoration:none;color:var(--ink)}
+.hm-k b{display:block;font-size:34px;line-height:1.1}.hm-k span{color:var(--mute);font-weight:800;font-size:14px}
+.hm-k.p{border-color:#d6ae5a;background:#fffaf0}.hm-k.p b{color:#a46b00}.hm-k.f b{color:#1d4ed8}.hm-k.d b{color:#11643a}
+.hm-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}.hm-h h3{margin:0;font-size:19px}
+.hr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.hr.pend{border-color:#d6ae5a;box-shadow:inset 4px 0 0 #d6ae5a}
+.hr .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
+.hr .t{font-weight:900;line-height:1.4}.hr .m{color:var(--mute);font-size:13px;margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hr .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hr .a button{min-height:40px;padding:6px 12px}
+.vchip{font-size:12px;font-weight:800;border-radius:20px;padding:1px 8px}.vchip.ok{background:#dcf5e6;color:#11643a}.vchip.fix{background:#fff3d6;color:#8a5a00}.vchip.no{background:#fde2e2;color:#a61b1b}
+.mini{display:flex;gap:3px;margin-top:6px}.mini i{height:6px;flex:1;border-radius:4px;background:#e3e7ee;max-width:60px}.mini i.on{background:#2f9e5c}.mini i.cur{background:#d6ae5a}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tile{display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.tile:hover{border-color:var(--gold)}.tile .ti{font-weight:900;font-size:16px;display:flex;justify-content:space-between;gap:6px}.tile .ds{color:var(--mute);font-size:13px;line-height:1.6}
+.tile .n{background:var(--navy);color:#fff;border-radius:20px;font-size:12px;padding:0 8px;line-height:22px;height:22px}
+dialog#drw{width:min(860px,96vw);max-height:92vh}
+#drw .db{padding:18px;display:grid;gap:12px}
+#drw .dh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#drw .dh h3{margin:0;font-size:20px}
+#drw .md{max-height:55vh;overflow:auto;border-radius:10px}
+#drw .acts{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);padding-top:8px}
+#drw .pvimgs{display:flex;gap:8px;overflow-x:auto}#drw .pvimgs img{height:260px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:600px){.hr{grid-template-columns:auto minmax(0,1fr)}.hr .a{grid-column:1/-1;justify-content:stretch}.hr .a button{flex:1}.hm-k b{font-size:26px}}
+</style>
+<section class="band view" id="v-home">
+  <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p>هون كل إشي بدّه قرارك، وشو صار باللي وافقت عليه، ووين بتلاقي كل إشي.</p></div></div>
+  <div class="hm-top"><a class="hm-k p" href="#home-p"><b id="hmP">0</b><span>بانتظار قرارك</span></a><a class="hm-k f" href="#home-f"><b id="hmF">0</b><span>وافقت وعم يتنفّذ</span></a><a class="hm-k d" href="#home-f"><b id="hmD">0</b><span>انتشر / خلص</span></a></div>
+  <div class="hm-h" id="home-p"><h3>🔔 بانتظار قرارك</h3><span style="color:var(--mute);font-size:13px">اضغط «التفاصيل» عشان تشوف الشغل كامل قبل ما تقرر</span></div>
+  <div id="hmPend"></div>
+  <div class="hm-h" id="home-f"><h3>📦 بعد موافقتك: وين وصل</h3></div>
+  <div id="hmFlow"></div>
+  <div class="hm-h"><h3>🗺️ وين بلاقي كل إشي</h3></div>
+  <div class="map" id="hmMap"></div>
+</section>
+<dialog id="drw" aria-labelledby="drwT"><div class="db" id="drwB"></div></dialog>
+
+<section class="band view" id="v-approvals">
+  <div class="vh"><div><h2>الموافقات</h2><p>سائد بيوافق أو بيرفض. بعد الموافقة الطلب بينتقل لطابور النشر، وموظفة النشر هي الوحيدة اللي بتنزّل أو بتعدّل على الصفحات.</p></div></div>
+  <div id="lAp"></div>
+</section>
+
+<section class="band view" id="v-team">
+  <div class="vh"><div><h2>فريق التسويق</h2><p>الوكلاء بيجهّزوا وبيدققوا، سائد بيوافق، وموظفة النشر بس هي اللي بتنشر وبتعدّل.</p></div></div>
+  <div class="officeWrap"><div class="office" id="office" role="img" aria-label="مكتب فريق التسويق: الموظفين على مكاتبهم وحالتهم"></div></div>
+  <h2 style="font-size:20px;margin:0 0 8px">الموظفين ومهامهم</h2>
+  <div class="agrid" id="lAgents"></div>
+  <h2 style="font-size:20px;margin:0 0 8px">سجل النشاط المباشر</h2>
+  <div class="feed" id="lFeed"></div>
+</section>
+
+<style>
+.rp-list{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.rp-list button{min-height:44px}
+.rp-list button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.md{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3vw,28px);line-height:1.9;max-width:980px}
+.md h1{font-size:24px;margin:0 0 10px}.md h2{font-size:20px;margin:22px 0 8px;border-bottom:2px solid var(--gold);display:inline-block}.md h3{font-size:17px;margin:16px 0 6px}
+.md table{margin:10px 0;font-size:14px;display:block;overflow-x:auto}.md th,.md td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.md code{background:#eef1f6;border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate;font-size:.9em}
+.md pre{background:#0b1f45;color:#f3f5f9;border-radius:10px;padding:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
+.md pre code{background:none;color:inherit;padding:0}
+.md blockquote{border-inline-start:4px solid var(--gold);margin:8px 0;padding:4px 12px;background:#fbf7ec}
+.md hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+</style>
+<style>
+.pvl{display:grid;gap:22px}
+.pv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pv>.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pv .pt{font-weight:900;font-size:18px}.pv .pd{color:var(--mute);font-size:13px;direction:ltr}
+.pv .pend{background:#fff6e0;border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0}
+.pv .notes{background:#eef3fb;border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0;white-space:pre-wrap}
+.mocks{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}
+.mk{flex:none;width:340px;background:#fff;border:1px solid #dadde1;border-radius:10px;overflow:hidden;color:#050505;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mk .mh{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.mk .av{width:38px;height:38px;border-radius:50%;background:#0b1f45 center/80% no-repeat;border:1px solid #e4e6eb;flex:none}
+.mk .mn{font-weight:800;font-size:14px;line-height:1.2}.mk .ms{color:#65676b;font-size:12px}
+.mk .cap{padding:0 12px 10px;white-space:pre-wrap;line-height:1.55;max-height:8.6em;overflow:hidden;position:relative}
+.mk .cap.open{max-height:none}
+.mk .more{background:none;border:0;color:#65676b;font-weight:800;padding:0 12px 8px;min-height:0;cursor:pointer}
+.mk .imgs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#f0f2f5}
+.mk .imgs img{flex:none;width:100%;scroll-snap-align:center;display:block}
+.mk .bar{display:flex;justify-content:space-around;border-top:1px solid #e4e6eb;color:#65676b;font-weight:800;font-size:13px;padding:8px 0}
+.mk .tag{font-size:11px;font-weight:900;color:#fff;padding:2px 8px;border-radius:0 0 8px 0;display:inline-block}
+.mk.ig .cap b{margin-inline-end:4px}
+.mk.li .mh .av{border-radius:4px}
+.phone{flex:none;width:230px;aspect-ratio:9/19.5;background:#111;border-radius:30px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.phone .scr{width:100%;height:100%;border-radius:22px;overflow:hidden;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#000}
+.phone .scr img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.cpy{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--line)}
+</style>
+<section class="band view" id="v-preview">
+  <div class="vh"><div><h2>معاينة المنشورات</h2><p>كل منشور مثل ما رح يطلع على المنصة. الصور بتقلّبها بالسحب. موظفة النشر بتنسخ النص من هون وبتنشر.</p></div></div>
+  <div class="pvl" id="lPv"><div class="empty">عم تتجهّز المعاينة…</div></div>
+</section>
+
+<section class="band view" id="v-reports">
+  <div class="vh"><div><h2>تسليمات الفريق</h2><p>شغل كل وكيل كامل. ولا إشي منه بينزل قبل موافقتك.</p></div></div>
+  <div class="rp-list" id="lRp"></div>
+  <article class="md" id="rpBody"><div class="empty">اختر تسليم.</div></article>
+</section>
+
+<section class="band view" id="v-posts">
+  <div class="vh"><div><h2>المنشورات وأداؤها</h2><p>من الفكرة للنشر، مع أرقام كل منصة.</p></div>
+    <div class="row"><select id="fPlat" aria-label="فلترة حسب المنصة"><option value="">كل المنصات</option><option value="fb">فيسبوك</option><option value="ig">إنستغرام</option><option value="li">لينكد إن</option><option value="fbig">فيسبوك + إنستغرام</option></select>
+    <select id="fStat" aria-label="فلترة حسب الحالة"><option value="">كل الحالات</option><option value="idea">فكرة</option><option value="ready">جاهز للنشر</option><option value="pub">منشور</option></select>
+    <button class="pri" data-new="post">+ منشور</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المنصة</th><th>المنشور</th><th>الحالة</th><th class="n">مشاهدات</th><th class="n">تفاعلات</th><th class="n">تعليقات</th><th class="n">نقرات</th><th></th></tr></thead><tbody id="tPosts"></tbody></table></div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.cm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.cm .who{font-weight:800}.cm .meta{color:var(--mute);font-size:13px}
+.cm blockquote{margin:0;padding:8px 12px;border-inline-start:3px solid var(--line);color:var(--ink)}
+.cm label{font-size:13px;color:var(--mute);font-weight:700}
+.cm .acts{display:flex;gap:6px;flex-wrap:wrap}
+.cm.posted{opacity:.72}
+</style>
+<section class="band view" id="v-comments">
+  <div class="vh"><div><h2>طابور التعليقات</h2><p>عدّل الرد المقترح ووافق عليه، وبس ينزل علّمه «تم الرد».</p></div>
+    <div class="row"><select id="fCm" aria-label="فلترة التعليقات"><option value="open">بانتظار الرد</option><option value="">الكل</option><option value="posted">تم الرد</option></select><button class="pri" data-new="comment">+ تعليق</button></div></div>
+  <div class="cards" id="cComments"></div>
+</section>
+
+<section class="band view" id="v-followers">
+  <div class="vh"><div><h2>أهداف الأسبوع (معتمدة)</h2><p>بتنقاس كل أحد الصبح. موظفة النشر بتسجّل الرقم الفعلي، وطارق بيراجع.</p></div></div>
+  <div class="scroll" style="margin-bottom:22px"><table class="stack"><thead><tr><th>المؤشر</th><th>الأساس</th><th>الهدف</th><th>آخر قراءة</th><th>الحالة</th></tr></thead><tbody id="tKpi"></tbody></table></div>
+  <div class="vh"><div><h2>المتابعين</h2><p>سجّل الأعداد مرة بالأسبوع حتى يبيّن الاتجاه.</p></div><button class="pri" data-new="follower">+ قراءة جديدة</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th class="n">فيسبوك</th><th class="n">إنستغرام</th><th class="n">لينكد إن</th><th>ملاحظة</th><th></th></tr></thead><tbody id="tFollow"></tbody></table></div>
+</section>
+
+<style>
+.tk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.tk input[type=checkbox]{width:24px;height:24px;min-height:0;margin-top:4px;accent-color:var(--navy)}
+.tk .tt{font-weight:800}.tk .tm{color:var(--mute);font-size:13px}
+.tk.done .tt{text-decoration:line-through;color:var(--mute)}
+</style>
+<section class="band view" id="v-tasks">
+  <div class="vh"><div><h2>مهام التسويق</h2><p>شو ضايل حتى يشتغل التسجيل صح.</p></div><div class="row"><select id="fTk" aria-label="فلترة المهام"><option value="open">المفتوحة</option><option value="">الكل</option><option value="done">المنجزة</option></select><button class="pri" data-new="task">+ مهمة</button></div></div>
+  <div id="lTasks"></div>
+</section>
+
+<style>
+dialog{border:none;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,12,30,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{margin:0;font-size:22px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fg label,.f1 label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:700}
+.fg input,.fg select{width:100%}
+.dacts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.toast{position:fixed;inset-inline-start:16px;bottom:16px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.2s;z-index:20;max-width:90vw}
+.toast.on{opacity:1;transform:none}
+</style>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="sbdb.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
