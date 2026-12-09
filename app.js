@@ -502,22 +502,38 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-upcopy]');if(c){const x=S.approvals.find(a=>a._id===c.dataset.upcopy);if(!x)return;
     try{await navigator.clipboard.writeText(x.summary||'');toast('انسخ النص ✓')}catch(err){toast('ما قدرت أنسخ — حدد النص وانسخه يدوي')}return}});
 function openNewPost(){
-  $('npForm').reset();$('npThumbs').innerHTML='';$('npMsg').textContent='';$('npAtL').hidden=true;$('npSend').disabled=false;$('npDlg').showModal()}
+  $('npForm').reset();$('npThumbs').innerHTML='';$('npMsg').textContent='';$('npAtL').hidden=true;$('npSend').disabled=false;$('npNow').disabled=false;$('npDlg').showModal()}
 $('npCancel').addEventListener('click',()=>$('npDlg').close());
 $('npWhen').addEventListener('change',()=>{$('npAtL').hidden=$('npWhen').value!=='at'});
 $('npFiles').addEventListener('change',()=>{const fs=[...$('npFiles').files];
   $('npThumbs').innerHTML=fs.map((f,i)=>{const u=URL.createObjectURL(f);return /^video\//.test(f.type)?`<video src="${u}" muted></video>`:`<img src="${u}" alt="">`}).join('');
   const big=fs.find(f=>f.size>50*1024*1024);$('npMsg').textContent=big?'⚠️ «'+big.name+'» أكبر من 50 ميغا — صغّره أو ابعته لموظفة النشر مباشرة.':''});
+async function toJpeg(f){ // IG needs JPEG; also keeps uploads small
+  if(!/^image\//.test(f.type)||/gif$/i.test(f.type))return f;
+  try{const bmp=await createImageBitmap(f);const MAX=2048,k=Math.min(1,MAX/Math.max(bmp.width,bmp.height));
+    if(/jpe?g$/i.test(f.type)&&k===1&&f.size<8e6)return f;
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return bl?new File([bl],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):f}
+  catch(e){return f}}
+const PLINK={fb:'فيسبوك',ig:'إنستغرام'};
 $('npForm').addEventListener('submit',async e=>{e.preventDefault();
   if(ME.role!=='owner'){deny();return}
-  const text=$('npText').value.trim(),plats=[...document.querySelectorAll('input[name=npP]:checked')].map(i=>i.value),files=[...$('npFiles').files],msg=$('npMsg');
+  const instant=!(e.submitter&&e.submitter.id==='npSend');
+  const text=$('npText').value.trim(),plats=[...document.querySelectorAll('input[name=npP]:checked')].map(i=>i.value),msg=$('npMsg');
+  let files=[...$('npFiles').files];
   if(!text){msg.textContent='اكتب نص المنشور.';return}
   if(!plats.length){msg.textContent='اختار صفحة وحدة على الأقل.';return}
   if(files.some(f=>f.size>50*1024*1024)){msg.textContent='في ملف أكبر من 50 ميغا.';return}
+  if(instant&&plats.includes('ig')&&!files.length){msg.textContent='إنستغرام بدّه صورة أو فيديو. ضيف ملف أو شيل إنستغرام.';return}
+  if(files.filter(f=>/^video\//.test(f.type)).length>1||(files.some(f=>/^video\//.test(f.type))&&files.length>1)){msg.textContent='الفيديو لازم يكون لحاله (فيديو واحد بدون صور).';return}
   let when='asap';if($('npWhen').value==='at'){const v=$('npAt').value;if(!v){msg.textContent='حدد الموعد.';return}when=new Date(v).toISOString()}
-  const btn=$('npSend');btn.disabled=true;
+  if(instant&&when!=='asap'){msg.textContent='«انشر فوراً» بينشر هلأ. للموعد المحدد استخدم «أرسل لموظفة النشر».';return}
+  $('npNow').disabled=true;$('npSend').disabled=true;
   const id='up-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const media=[];
+  const done=()=>{$('npNow').disabled=false;$('npSend').disabled=false};
   try{
+    msg.textContent='عم نجهّز الملفات…';files=await Promise.all(files.map(toJpeg));
     for(const [i,f] of files.entries()){msg.textContent='عم نرفع الملف '+(i+1)+' من '+files.length+'…';
       const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'')||(/^video\//.test(f.type)?'mp4':'jpg')).slice(0,5);
       const path='up__'+id+'__'+(i+1)+'.'+ext;
@@ -526,11 +542,20 @@ $('npForm').addEventListener('submit',async e=>{e.preventDefault();
     const now=new Date().toISOString(),first=text.split('\n').find(l=>l.trim())||text;
     await db.collection('approvals').doc(id).set({title:'📝 منشور سائد: '+first.trim().slice(0,70),summary:text,kind:'owner-post',agent:'saed',
       status:'approved',decidedAt:now,createdAt:now,stage:'ready',platforms:plats,media,when,pubNote:$('npNote').value.trim(),
-      stageNote:'جاهز للنشر على: '+plats.map(k=>PLAT[k]).join('، ')+(when==='asap'?' — بأقرب وقت':''),
+      stageNote:(instant?'نشر فوري — ':'جاهز للنشر على: ')+plats.map(k=>PLAT[k]).join('، ')+(when==='asap'?'':''),
       publishSteps:'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
-    db.refresh(['approvals']);msg.textContent='✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');
-    setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200)}
-  catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')+(media.length?'\n(انرفع '+media.length+' ملف قبل الخطأ)':'');btn.disabled=false}});
+    db.refresh(['approvals']);
+    if(!instant){msg.textContent='✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200);return}
+    if(!plats.some(p=>p==='fb'||p==='ig')){msg.textContent='✅ انحفظ. لينكدإن وجوجل بتنشرهم موظفة النشر.';done();return}
+    msg.textContent='⚡ عم ننشر على '+plats.filter(p=>PLINK[p]).map(p=>PLINK[p]).join(' و')+'…'+(media.some(f=>/\.(mp4|mov|webm|m4v)$/i.test(f))?'\n(الفيديو ممكن ياخد دقيقة أو دقيقتين)':'');
+    const {data,error}=await sb.functions.invoke('publish-now',{body:{id}});
+    let res=data;if(error){try{res=await error.context.json()}catch(_){res={error:error.message}}}
+    if(!res||res.error){msg.innerHTML=esc('⚠️ ما انتشر: '+((res&&res.error)||'خطأ'))+'<br>'+esc('المنشور محفوظ بطابور النشر، وموظفة النشر بتقدر تنزّله.');done();db.refresh(['approvals']);return}
+    const r=res.results||{};
+    msg.innerHTML=Object.keys(r).map(k=>r[k].ok?`✅ ${esc(PLINK[k])}: <a href="${esc(r[k].link)}" target="_blank" rel="noopener">شوف المنشور</a>`:`⚠️ ${esc(PLINK[k])}: ${esc(r[k].error||'ما زبط')}`).join('<br>')
+      +((res.manual||[]).length?'<br>'+esc('⏳ '+res.manual.map(p=>p==='li'?'لينكدإن':'جوجل').join(' و')+': راح لموظفة النشر.'):'');
+    toast(res.ok?'انتشر ✓':'انتشر جزئياً');db.refresh(['approvals','activity']);done();$('npNow').disabled=true}
+  catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')+(media.length?'\n(انرفع '+media.length+' ملف قبل الخطأ)':'');done()}});
 /* ===== login (Supabase magic link) + data ===== */
 const CFG=window.AFAQ_CONFIG||{};
 const authMsg=(t,bad)=>{const m=$('authMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)};

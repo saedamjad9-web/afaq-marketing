@@ -70,6 +70,7 @@ body:not([data-role=owner]) [data-npo]{display:none!important}
 .np-thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .np-thumbs img,.np-thumbs video{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid #dde}
 .np-msg{font-weight:800;min-height:1.4em;white-space:pre-line}
+.np-msg a{color:#1a5fd0}
 .up-media{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .up-media img,.up-media video{max-width:180px;max-height:220px;border-radius:10px;border:1px solid #dde;background:#f4f6fa}
 .up-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -312,7 +313,7 @@ dialog#drw{width:min(860px,96vw);max-height:92vh}
 </style>
 <section class="band view" id="v-home">
   <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p>هاي القصة لحد اليوم، باختصار.</p></div></div>
-  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واختار الصفحات — وبيروح مباشرة لموظفة النشر.</span></div>
+  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» — بينزل على فيسبوك وإنستغرام خلال ثواني.</span></div>
   <div class="story" id="story"><p>عم نجهّز القصة…</p></div>
   <div class="hm-h" id="home-p"><h3>🔔 قراراتك</h3><span style="color:var(--mute);font-size:13px">«التفاصيل» بتفرجيك الشغل كامل قبل ما تقرر</span></div>
   <div id="hmPend"></div>
@@ -328,7 +329,7 @@ dialog#drw{width:min(860px,96vw);max-height:92vh}
 
 <section class="band view" id="v-approvals">
   <div class="vh"><div><h2>الموافقات</h2><p>ما في إشي بينزل على أي صفحة أو موقع قبل موافقة سائد على نفس المنشور. سائد بيوافق أو بيرفض. بعد الموافقة الطلب بينتقل لطابور النشر، وموظفة النشر هي الوحيدة اللي بتنزّل أو بتعدّل على الصفحات.</p></div></div>
-  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واختار الصفحات — وبيروح مباشرة لموظفة النشر.</span></div>
+  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» — بينزل على فيسبوك وإنستغرام خلال ثواني.</span></div>
   <div id="lAp"></div>
 </section>
 
@@ -464,7 +465,8 @@ dialog h3{margin:0;font-size:22px}
     <label id="npAtL" hidden>الموعد<input type="datetime-local" id="npAt"></label></div>
   <div class="f1"><label for="npNote">ملاحظة لموظفة النشر (اختياري)</label><input id="npNote" placeholder="مثلاً: انشره كريلز، أو حط الصورة الثانية أول"></div>
   <p class="np-msg" id="npMsg"></p>
-  <div class="dacts"><button class="pri" type="submit" id="npSend">📤 إرسال للنشر</button><button type="button" id="npCancel">إلغاء</button></div>
+  <div class="dacts"><button class="pri" type="submit" id="npNow" style="font-size:17px">⚡ انشر فوراً</button><button type="submit" id="npSend">📤 أرسل لموظفة النشر</button><button type="button" id="npCancel">إلغاء</button></div>
+  <p style="margin:0;color:var(--mute);font-size:13px">«انشر فوراً» بينزل على فيسبوك وإنستغرام آفاق خلال ثواني بدون موافقة. لينكدإن وجوجل بيروحوا لموظفة النشر.</p>
 </form></dialog>
 <dialog id="passDlg"><form id="passForm" method="dialog" style="display:grid;gap:10px;min-width:min(380px,80vw);direction:rtl">
   <h3 style="margin:0">تعيين كلمة السر</h3>
@@ -477,6 +479,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=3"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
