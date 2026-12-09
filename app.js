@@ -529,13 +529,34 @@ $('logout').addEventListener('click',signOut);
 $('authOut').addEventListener('click',signOut);
 let otpEmail='';
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();
-  const email=$('authEmail').value.trim().toLowerCase();if(!email)return;
-  const b=$('authBtn');b.disabled=true;authMsg('عم نبعت الرابط…');
-  try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  const email=$('authEmail').value.trim().toLowerCase(),password=$('authPass').value;if(!email||!password)return;
+  const b=$('authBtn');b.disabled=true;authMsg('عم نتحقق…');
+  try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+    authMsg('');if(data&&data.session)enter(data.session)}
+  catch(err){const m=String(err&&err.message||'');
+    authMsg(/invalid login credentials/i.test(m)?'الإيميل أو كلمة السر غلط.\nإذا ما عندك كلمة سر لسا، اكبس «ابعتلي رابط دخول» تحت.':'ما قدرت أدخّلك: '+(m||'خطأ')+(err&&err.status===429?' (كثير محاولات — استنّى شوي)':''),true)}
+  finally{b.disabled=false}});
+$('authLinkBtn').addEventListener('click',async()=>{
+  const email=$('authEmail').value.trim().toLowerCase();
+  if(!email){authMsg('اكتب إيميلك أول، وبعدين اكبس على الرابط.',true);$('authEmail').focus();return}
+  const b=$('authLinkBtn');b.disabled=true;authMsg('عم نبعت الرابط…');
+  try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
     if(error)throw error;otpEmail=email;
-    authMsg('بعتنالك رابط دخول على '+email+'.\nافتحه من نفس الجهاز والمتصفح. إذا الإيميل فيه رمز أرقام، اكتبه تحت.');$('otpForm').hidden=false}
+    authMsg('بعتنالك رابط دخول على '+email+'.\nافتحه من نفس الجهاز والمتصفح، وبعد ما تدخل اكبس «🔑 كلمة السر» فوق وعيّن كلمة سر.');$('otpForm').hidden=false}
   catch(err){authMsg('ما قدرت أبعث الرابط: '+((err&&err.message)||'خطأ')+(err&&err.status===429?' (كثير طلبات — استنّى شوي وجرّب)':''),true)}
   finally{setTimeout(()=>{b.disabled=false},30000)}});
+/* set / change password while signed in */
+$('setPass').addEventListener('click',()=>{$('newPass').value='';$('newPass2').value='';$('passMsg').textContent='';$('passDlg').showModal()});
+$('passCancel').addEventListener('click',()=>$('passDlg').close());
+$('passForm').addEventListener('submit',async e=>{e.preventDefault();
+  const p1=$('newPass').value,p2=$('newPass2').value,m=$('passMsg');
+  if(p1.length<8){m.textContent='لازم 8 أحرف أو أكثر.';return}
+  if(p1!==p2){m.textContent='الكلمتين مش متطابقتين.';return}
+  $('passSave').disabled=true;m.textContent='عم نحفظ…';
+  try{const {error}=await sb.auth.updateUser({password:p1});if(error)throw error;
+    m.textContent='✅ انحفظت. من هلأ بتدخل بالإيميل وكلمة السر.';setTimeout(()=>$('passDlg').close(),1800)}
+  catch(err){m.textContent='ما انحفظت: '+((err&&err.message)||'خطأ')}
+  finally{$('passSave').disabled=false}});
 $('otpForm').addEventListener('submit',async e=>{e.preventDefault();
   const token=$('otpCode').value.trim();if(!otpEmail||!token)return;authMsg('عم نتحقق…');
   try{const {data,error}=await sb.auth.verifyOtp({email:otpEmail,token,type:'email'});if(error)throw error;if(data&&data.session)enter(data.session)}

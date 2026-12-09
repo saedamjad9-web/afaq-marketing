@@ -47,6 +47,7 @@ body.locked header.top,body.locked nav.tabs,body.locked .view,body.locked .alarm
 .auth-card form[hidden],.auth-card button[hidden]{display:none}
 .auth-card label{display:grid;gap:4px;font-weight:800;font-size:14px}
 .auth-card input{width:100%;text-align:left}
+.auth-card .linkish{background:none;border:0;color:var(--goldd);text-decoration:underline;font-weight:700;cursor:pointer;padding:4px 0;font-size:14px}
 #authMsg{min-height:1.6em;font-weight:700;color:var(--ink);white-space:pre-line}#authMsg.bad{color:#b42318}
 .top .brand{flex-wrap:wrap}
 .top .me{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:13px}
@@ -65,11 +66,14 @@ body[data-role=viewer] .ro-note,body[data-role=publisher] .ro-note{display:block
   <div class="auth-card">
     <div class="lg"><span aria-hidden="true"></span><div><b>آفاق الإنجاز للحلول التعليمية</b><small>مركز التسويق</small></div></div>
     <h1>تسجيل الدخول</h1>
-    <p>اكتب إيميلك وبنبعتلك رابط دخول. ما في كلمة سر.</p>
+    <p>اكتب إيميلك وكلمة السر.</p>
     <form id="authForm" hidden>
       <label for="authEmail">الإيميل</label>
       <input type="email" id="authEmail" required autocomplete="email" dir="ltr" placeholder="name@example.com">
-      <button class="pri" type="submit" id="authBtn">أرسل رابط الدخول</button>
+      <label for="authPass">كلمة السر</label>
+      <input type="password" id="authPass" required autocomplete="current-password" dir="ltr" minlength="8">
+      <button class="pri" type="submit" id="authBtn">دخول</button>
+      <button type="button" class="linkish" id="authLinkBtn">ما عندي كلمة سر / نسيتها؟ ابعتلي رابط دخول عالإيميل</button>
     </form>
     <form id="otpForm" hidden>
       <label for="otpCode">أو اكتب الرمز اللي وصلك بالإيميل</label>
@@ -106,7 +110,7 @@ body[data-role=viewer] .ro-note,body[data-role=publisher] .ro-note{display:block
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em}}
 </style>
 <header class="top band">
-  <div class="brand"><b>آفاق الإنجاز للحلول التعليمية</b><span>· مركز التسويق</span><span class="me"><span id="meName"></span><span class="rl" id="meRole"></span><button type="button" id="logout">خروج</button></span></div>
+  <div class="brand"><b>آفاق الإنجاز للحلول التعليمية</b><span>· مركز التسويق</span><span class="me"><span id="meName"></span><span class="rl" id="meRole"></span><button type="button" id="setPass">🔑 كلمة السر</button><button type="button" id="logout">خروج</button></span></div>
   <h1 id="finding">مركز تسويق آفاق</h1>
   <p class="sub" id="findingSub">شو صار بالتسويق، وشو مستني قرارك — بكلام بسيط.</p>
   <div class="kpis" style="display:none">
@@ -423,9 +427,17 @@ dialog h3{margin:0;font-size:22px}
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog id="passDlg"><form id="passForm" method="dialog" style="display:grid;gap:10px;min-width:min(380px,80vw);direction:rtl">
+  <h3 style="margin:0">تعيين كلمة السر</h3>
+  <p style="margin:0;color:#667">بعدها بتدخل بالإيميل وكلمة السر بدون رابط. 8 أحرف أو أكثر.</p>
+  <input type="password" id="newPass" autocomplete="new-password" minlength="8" required dir="ltr" placeholder="كلمة السر الجديدة">
+  <input type="password" id="newPass2" autocomplete="new-password" minlength="8" required dir="ltr" placeholder="أعدها مرة ثانية">
+  <p id="passMsg" style="margin:0;font-weight:700;min-height:1.4em"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-start"><button class="pri" type="submit" id="passSave">حفظ</button><button type="button" id="passCancel">إلغاء</button></div>
+</form></dialog>
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=3"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
