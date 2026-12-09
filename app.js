@@ -316,7 +316,7 @@ function beep(){try{if(!audioCtx||audioCtx.state!=='running')return;const t=audi
 function apCard(x,nm){const p=x.status==='pending';
   return `<article class="ap ${p?'pending':''}" id="ap-${esc(x._id)}"><div class="ah"><span class="ti">${esc(x.title)}</span><span class="pill ${p?'review':x.status==='approved'?'done':'blocked'}">${p?'بانتظارك':x.status==='approved'?'موافق':'مرفوض'}</span></div>
   <div class="who">من: ${esc(nm[x.agent]||x.agent)}${x.createdAt?' · '+esc(ago(x.createdAt)):''}${x.ref?` · <a href="#reports" data-rpgo="${esc(x.ref)}">التفاصيل بالتسليمات</a>`:''}</div>
-  <div class="sm">${esc(x.summary)}</div>${x.audit?`<div class="who" style="background:${x.audit==='ok'||x.audit==='fixed'?'#e7f6ee':x.audit==='fix'?'#fff6e0':'#fde8e8'};border-radius:8px;padding:6px 10px;color:#1b2438"><b>🔎 نزار (المدقق): ${x.audit==='ok'?'جاهز للموافقة':x.audit==='fixed'?'انعدّل حسب ملاحظاته — جاهز لقرارك':x.audit==='fix'?'بحاجة تعديل قبل الموافقة':'لا يُوافق عليه الآن'}</b>${x.auditNote?' — '+esc(x.auditNote):''}</div>`:''}${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
+  <div class="sm${x.kind==='owner-post'?' pre':''}">${esc(x.summary)}</div>${x.kind==='owner-post'?upBlock(x):''}${x.audit?`<div class="who" style="background:${x.audit==='ok'||x.audit==='fixed'?'#e7f6ee':x.audit==='fix'?'#fff6e0':'#fde8e8'};border-radius:8px;padding:6px 10px;color:#1b2438"><b>🔎 نزار (المدقق): ${x.audit==='ok'?'جاهز للموافقة':x.audit==='fixed'?'انعدّل حسب ملاحظاته — جاهز لقرارك':x.audit==='fix'?'بحاجة تعديل قبل الموافقة':'لا يُوافق عليه الآن'}</b>${x.auditNote?' — '+esc(x.auditNote):''}</div>`:''}${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
   ${p?`<textarea data-apnote="${esc(x._id)}" placeholder="ملاحظة أو تعديل (اختياري)" aria-label="ملاحظة"></textarea><div class="acts"><button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(x._id)}">✗ مش موافق</button></div>`
   :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ نفّذتها موظفة النشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 بانتظار موظفة النشر</b>${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
 function tl(x){const st=x.publish==='done'?3:x.stage==='ready'?2:1;const L=['وافقت','الفريق شغّال','جاهز للنشر','انتشر'];
@@ -333,7 +333,7 @@ function renderApprovals(){
    +'<h3 id="ap-sec-p" style="margin:8px 0">بانتظار قرارك</h3>'+(pend.length?pend.map(x=>apCard(x,nm)).join(''):'<div class="empty">ما في طلبات بانتظارك. 👌</div>')
    +'<h3 id="ap-sec-f" style="margin:22px 0 8px">بعد موافقتك: شو عم يصير</h3>'+(flow.length?flow.map(x=>apCard(x,nm)).join(''):'<div class="empty">ما في إشي قيد التنفيذ.</div>')
    +(rest.length?'<h3 id="ap-sec-d" style="margin:22px 0 8px">منتهية أو مرفوضة</h3>'+rest.map(x=>apCard(x,nm)).join(''):'');
-  renderOffice();
+  hydrateUploads();renderOffice();
   if(!S._apLoaded)return;
   const fresh=pend.filter(x=>!seenAp.has(x._id));
   if(apReady&&fresh.length)showAlarm(fresh);
@@ -406,7 +406,7 @@ function initials(a){return (a&&a.person?a.person[0]:'؟')}
 function homeRow(x){const a=S.agents.find(g=>g._id===x.agent)||{};const p=x.status==='pending';const v=VERD[x.audit];
   const st=x.publish==='done'?3:x.stage==='ready'?2:1;
   return `<div class="hr ${p?'pend':''}"><span class="dot" style="background:${SHIRT[x.agent]||'#556'}" aria-hidden="true">${esc(initials(a))}</span>
-   <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc((a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار موظفة النشر':'⚙️ الفريق شغّال'}</span>`:''}</div>
+   <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc(x.kind==='owner-post'?'سائد (منشور كتبته)':(a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار موظفة النشر':'⚙️ الفريق شغّال'}</span>`:''}</div>
    ${!p&&x.status==='approved'?`<div class="mini">${[0,1,2,3].map(i=>`<i class="${i<st?'on':i===st&&st<3?'cur':i===3&&st===3?'on':''}"></i>`).join('')}</div>`:''}</div>
    <div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button>${p?`<button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-det="${esc(x._id)}" data-rej="1">✗ مش موافق</button>`:''}</div></div>`}
 
@@ -480,6 +480,57 @@ function openMoreIfNeeded(){const h=location.hash.slice(1);if(['approvals','repo
 addEventListener('hashchange',openMoreIfNeeded);openMoreIfNeeded();
 renderAll();
 
+
+/* ===== owner: new post from the site ===== */
+const PLAT={fb:'فيسبوك آفاق',ig:'إنستغرام آفاق',li:'لينكدإن آفاق',gbp:'جوجل (صفحة الشركة)'};
+const UPURL={};
+function upBlock(x){const m=Array.isArray(x.media)?x.media:[];
+  return `<div class="up-chips">${(x.platforms||[]).map(k=>`<span>${esc(PLAT[k]||k)}</span>`).join('')}<span>${x.when&&x.when!=='asap'?'🗓️ '+esc(new Date(x.when).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})):'⏱️ بأقرب وقت'}</span></div>`
+   +(m.length?`<div class="up-media">${m.map(f=>/\.(mp4|mov|webm|m4v)$/i.test(f)?`<video data-up="${esc(f)}" controls preload="metadata"></video>`:`<img data-up="${esc(f)}" alt="">`).join('')}</div>`:'')
+   +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0">
+      <button type="button" data-upcopy="${esc(x._id)}">📋 نسخ النص</button>
+      ${m.map((f,i)=>`<a class="btnl" data-updl="${esc(f)}" href="#" download>⬇️ تنزيل ${/\.(mp4|mov|webm|m4v)$/i.test(f)?'الفيديو':'الصورة'} ${m.length>1?i+1:''}</a>`).join('')}</div>`
+   +(x.pubNote?`<div class="who"><b>ملاحظة سائد:</b> ${esc(x.pubNote)}</div>`:'')}
+async function hydrateUploads(){
+  const els=[...document.querySelectorAll('[data-up],[data-updl]')];if(!els.length||!sb||!sb.storage)return;
+  const need=[...new Set(els.map(e=>e.dataset.up||e.dataset.updl))].filter(f=>!UPURL[f]);
+  if(need.length){try{const {data}=await sb.storage.from('reports').createSignedUrls(need,3600*6);(data||[]).forEach(d=>{if(d&&d.signedUrl)UPURL[d.path]=d.signedUrl})}catch(e){}}
+  els.forEach(e=>{const f=e.dataset.up||e.dataset.updl,u=UPURL[f];if(!u)return;
+    if(e.dataset.up){if(e.getAttribute('src')!==u)e.src=u}else{e.href=u+(u.includes('?')?'&':'?')+'download='+encodeURIComponent(f.replace(/^up__/,''))}})}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-npopen]');if(o){if(ME.role!=='owner'){deny();return}openNewPost();return}
+  const c=e.target.closest('[data-upcopy]');if(c){const x=S.approvals.find(a=>a._id===c.dataset.upcopy);if(!x)return;
+    try{await navigator.clipboard.writeText(x.summary||'');toast('انسخ النص ✓')}catch(err){toast('ما قدرت أنسخ — حدد النص وانسخه يدوي')}return}});
+function openNewPost(){
+  $('npForm').reset();$('npThumbs').innerHTML='';$('npMsg').textContent='';$('npAtL').hidden=true;$('npSend').disabled=false;$('npDlg').showModal()}
+$('npCancel').addEventListener('click',()=>$('npDlg').close());
+$('npWhen').addEventListener('change',()=>{$('npAtL').hidden=$('npWhen').value!=='at'});
+$('npFiles').addEventListener('change',()=>{const fs=[...$('npFiles').files];
+  $('npThumbs').innerHTML=fs.map((f,i)=>{const u=URL.createObjectURL(f);return /^video\//.test(f.type)?`<video src="${u}" muted></video>`:`<img src="${u}" alt="">`}).join('');
+  const big=fs.find(f=>f.size>50*1024*1024);$('npMsg').textContent=big?'⚠️ «'+big.name+'» أكبر من 50 ميغا — صغّره أو ابعته لموظفة النشر مباشرة.':''});
+$('npForm').addEventListener('submit',async e=>{e.preventDefault();
+  if(ME.role!=='owner'){deny();return}
+  const text=$('npText').value.trim(),plats=[...document.querySelectorAll('input[name=npP]:checked')].map(i=>i.value),files=[...$('npFiles').files],msg=$('npMsg');
+  if(!text){msg.textContent='اكتب نص المنشور.';return}
+  if(!plats.length){msg.textContent='اختار صفحة وحدة على الأقل.';return}
+  if(files.some(f=>f.size>50*1024*1024)){msg.textContent='في ملف أكبر من 50 ميغا.';return}
+  let when='asap';if($('npWhen').value==='at'){const v=$('npAt').value;if(!v){msg.textContent='حدد الموعد.';return}when=new Date(v).toISOString()}
+  const btn=$('npSend');btn.disabled=true;
+  const id='up-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const media=[];
+  try{
+    for(const [i,f] of files.entries()){msg.textContent='عم نرفع الملف '+(i+1)+' من '+files.length+'…';
+      const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'')||(/^video\//.test(f.type)?'mp4':'jpg')).slice(0,5);
+      const path='up__'+id+'__'+(i+1)+'.'+ext;
+      const {error}=await sb.storage.from('reports').upload(path,f,{contentType:f.type||undefined,upsert:false});if(error)throw error;media.push(path)}
+    msg.textContent='عم نحفظ…';
+    const now=new Date().toISOString(),first=text.split('\n').find(l=>l.trim())||text;
+    await db.collection('approvals').doc(id).set({title:'📝 منشور سائد: '+first.trim().slice(0,70),summary:text,kind:'owner-post',agent:'saed',
+      status:'approved',decidedAt:now,createdAt:now,stage:'ready',platforms:plats,media,when,pubNote:$('npNote').value.trim(),
+      stageNote:'جاهز للنشر على: '+plats.map(k=>PLAT[k]).join('، ')+(when==='asap'?' — بأقرب وقت':''),
+      publishSteps:'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
+    db.refresh(['approvals']);msg.textContent='✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');
+    setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200)}
+  catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')+(media.length?'\n(انرفع '+media.length+' ملف قبل الخطأ)':'');btn.disabled=false}});
 /* ===== login (Supabase magic link) + data ===== */
 const CFG=window.AFAQ_CONFIG||{};
 const authMsg=(t,bad)=>{const m=$('authMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)};
