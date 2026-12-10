@@ -43,9 +43,9 @@ function renderTop(){
   const openLeads=S.leads.filter(l=>!['won','lost'].includes(l.status));$('tcL').textContent=openLeads.length;
   const range=`${dAr(dAdd(t,-6))} – ${dAr(t)}`;
   if(!S.leads.length){$('finding').innerHTML='طلبات التسجيل هالأسبوع: <span style="color:#ff8a8a">مش مسجّلة</span>';
-    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} نقرة ← ؟ طلب. بدون تسجيل الطلبات ما منعرف شو بيبيع — سجّلها من «🎯 الطلبات».`}
+    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ؟ طلب. بدون تسجيل الطلبات ما منعرف شو بيبيع — سجّلها من «🎯 الطلبات».`}
   else{$('finding').textContent=`هالأسبوع: ${fmt(w.leads)} ${w.leads===1?'طلب تسجيل':'طلبات تسجيل'}`+` (الأسبوع الماضي ${fmt(pw.leads)})`;
-    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} نقرة ← ${fmt(w.leads)} طلب ← ${fmt(w.won)} تعاقد.`}
+    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ${fmt(w.leads)} طلب ← ${fmt(w.won)} تعاقد.`}
 }
 function renderPosts(){
   const fp=$('fPlat').value, fs=$('fStat').value;
@@ -464,7 +464,7 @@ function renderHome(){if(!$('hmPend'))return;
   const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;
   $('hmRange').textContent=W.v==='all'?'من أول منشور لليوم':`من ${dAr(W.from)} لـ ${dAr(W.to)}`;
   const box=(n,l,sub,cls)=>`<div class="fs ${cls||''}"><b>${n}</b><span>${l}</span><i>${sub||''}</i></div>`;
-  $('hmFunnel').innerHTML=box(fmt(st.views),'مشاهدات',`${st.pub.length} منشور`)+box(fmt(st.clicks),'نقرات على الرابط',pct(st.clicks,st.views)+' من المشاهدات')
+  $('hmFunnel').innerHTML=box(fmt(st.views),'مشاهدات',`${fmt(st.pub.length)} منشور`)+box(fmt(st.clicks),'نقرات على الرابط',pct(st.clicks,st.views)+' من المشاهدات')
    +(noL?box('مش مسجّل','طلبات تسجيل','<a href="#leads">سجّل الطلبات</a>','miss')+box('—','تواصلنا معهم','')+box('—','تعاقد',''):box(fmt(st.leads),'طلبات تسجيل',st.clicks?pct(st.leads,st.clicks)+' من النقرات':'','key')+box(fmt(st.reached),'تواصلنا معهم',pct(st.reached,st.leads))+box(fmt(st.won),'تعاقد',pct(st.won,st.leads)));
   const pAt=S.posts.map(p=>p._at).filter(Boolean).sort().pop(),fAt=[...S.followers].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   const old=iso=>iso&&(Date.now()-Date.parse(iso))>7*864e5;
@@ -474,7 +474,7 @@ function renderHome(){if(!$('hmPend'))return;
   $('tcH').textContent=pend.length;
   $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي بانتظار قرارك.</p>';
   const po={high:0,mid:1,low:2};
-  const mine=S.tasks.filter(t=>!t.done&&/^\s*سائد/.test(t.owner||'')).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
+  const mine=S.tasks.filter(t=>!t.done&&/^\s*سائد/.test(t.owner||'')&&(!t.due||t.due<=dAdd(today(),14))).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
   $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في مهام عليك.</p>';
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
