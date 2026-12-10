@@ -463,7 +463,7 @@ function renderPerf(){if(!$('tProg'))return;const pub=S.posts.filter(p=>p.status
 
 const HRID='hr';
 function people(){const L=[['publisher','موظفة النشر'],['dev','المطوّر']];[...S.agents].filter(a=>a._id!==HRID).forEach(a=>L.push([a._id,(a.person||a.name)+(a.title?' — '+a.title:'')]));return L}
-function fillWho(){const el=$('rqWho');if(!el||el.dataset.n==String(S.agents.length))return;el.innerHTML=people().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');el.dataset.n=String(S.agents.length);if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2)}
+function fillWho(){const el=$('rqWho');if(!el||(el.dataset.n==String(S.agents.length)&&el.options.length))return;el.innerHTML=people().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');el.dataset.n=String(S.agents.length);if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2)}
 const daysSince=iso=>Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5));
 const dTxt=d=>d<=1?'يوم':d===2?'يومين':d+' أيام';
 function personOf(t){if(t.agent==='publisher'||/موظفة النشر/.test(t.owner||''))return 'موظفة النشر';if(t.agent==='dev'||/^المطوّر/.test(t.owner||''))return 'المطوّر';const a=S.agents.find(x=>x._id===t.agent);if(a)return a.person||a.name;return (t.owner||'—').split(/[ (]/)[0]}
@@ -479,12 +479,13 @@ function hrPanel(stuck){const t0=today(),G={};
     const msg=`مرحبا ${w}، تذكير من متابعة آفاق:\n`+L.map(i=>`• ${i.txt} (متأخر ${dTxt(i.late)})`).join('\n')+`\nشو الموعد الجديد؟ وإذا في إشي معطّلك احكيلنا.`;
     return `<div class="hrp late"><div class="hh"><b>${esc(w)}</b><button class="ghost" data-hrmsg="${esc(encodeURIComponent(msg))}">📋 نسخ رسالة تذكير</button></div><ul>${L.slice(0,5).map(i=>`<li>${esc(i.txt)} <span>· متأخر ${dTxt(i.late)}</span></li>`).join('')}${L.length>5?`<li class="hint">و${L.length-5} غيرهم</li>`:''}</ul></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-hrmsg]');if(!b)return;try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.hrmsg));toast('انسخت الرسالة — الصقها بالواتساب')}catch(_){toast('النسخ مش مسموح هون')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-rqopen]')){if(ME.role!=='owner'){deny();return}fillWho();$('rqMsg').textContent='';if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2);$('rqDlg').showModal();setTimeout(()=>$('rqText').focus(),50)}else if(e.target.closest('#rqCancel'))$('rqDlg').close()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='rqForm')return;e.preventDefault();
   if(ME.role!=='owner'){deny();return}
   const txt=$('rqText').value.trim(),who=$('rqWho').value,due=$('rqDue').value||dAdd(today(),2),msg=$('rqMsg');if(!txt)return;
   const lab=(people().find(p=>p[0]===who)||[who,who])[1];
   try{await db.collection('tasks').doc('rq-'+Date.now().toString(36)).set({title:txt,owner:lab,agent:who,due,prio:$('rqUrg').checked?'high':'mid',done:false,kind:'request',from:'سائد',createdAt:new Date().toISOString()});
-    $('rqText').value='';$('rqUrg').checked=false;$('rqDue').value=dAdd(today(),2);msg.textContent='✅ انبعت لـ '+lab+' — موعده '+due+'. إذا تأخر بيطلع تحت بمتابعة التأخير.';toast('انبعت الطلب ✓')}
+    $('rqText').value='';$('rqUrg').checked=false;$('rqDue').value=dAdd(today(),2);msg.textContent='✅ انبعت لـ '+lab+' — موعده '+due;toast('انبعت الطلب لـ '+lab+' ✓');setTimeout(()=>$('rqDlg').close(),900)}
   catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')}});
 function renderHome(){if(!$('hmPend'))return;
   const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;

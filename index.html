@@ -172,6 +172,7 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
 </style>
 <nav class="tabs" id="tabs">
   <button type="button" class="np-top" data-npo data-npopen>➕ منشور جديد</button>
+  <button type="button" class="np-top rq-top" data-npo data-rqopen>📝 طلب جديد</button>
   <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
   <a href="#work">📋 شغل مفتوح <span class="c" id="tcW">0</span></a>
   <a href="#perf">📈 الأداء</a>
@@ -187,7 +188,7 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
   <span id="tcT" hidden></span>
 </nav>
 <style>
-nav.tabs .np-top{flex:none;order:-1;background:var(--gold);color:#0b1f45;border:0;border-radius:10px;font-weight:900;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(214,174,90,.45)}nav.tabs .np-top:hover{filter:brightness(1.05)}
+nav.tabs .np-top{flex:none;order:-1;background:var(--gold);color:#0b1f45;border:0;border-radius:10px;font-weight:900;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(214,174,90,.45)}nav.tabs .np-top:hover{filter:brightness(1.05)}nav.tabs .rq-top{background:var(--navy);color:#fff;box-shadow:none}
 .np-st{border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.7}.np-st.ok{background:#dcf5e6;color:#11643a}.np-st.no{background:#fff3d6;color:#8a5a00}.np-st.wait{background:#eef1f6;color:#5d6a82}
 nav.tabs .more-t{flex:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-weight:800;padding:0 14px;min-height:44px;cursor:pointer}
 nav.tabs .xt{display:none;gap:4px}nav.tabs.open .xt{display:flex}
@@ -359,12 +360,6 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
   <div id="hmPend"></div>
   <div class="hm-h"><h3>✅ شو تعمل هالأسبوع</h3><a href="#work" class="ghost">كل المهام</a></div>
   <div id="hmDo"></div>
-  <div class="hm-h"><h3>📝 اطلب من الفريق</h3></div>
-  <form class="rq" id="rqForm" data-npo>
-    <textarea id="rqText" rows="2" required placeholder="شو بدك ينعمل؟ (مثلاً: غيّري بايو إنستغرام اليوم)"></textarea>
-    <div class="rq-row"><select id="rqWho" aria-label="لمين"></select><label class="rq-d">لإمتى <input type="date" id="rqDue"></label><label class="rq-u"><input type="checkbox" id="rqUrg"> عاجل</label><button class="pri" type="submit">أرسل الطلب</button></div>
-    <div class="hint" id="rqMsg" role="status"></div>
-  </form>
   <div class="hm-h"><h3>👩‍💼 متابعة التأخير <span class="hint" id="hrName"></span></h3><span class="hint">مين متأخر وعلى شو</span></div>
   <div id="hmStuck"></div>
   <div class="hm-h"><h3>📊 الأحسن والأضعف (حسب النقرات)</h3><a href="#perf" class="ghost">كل الأداء</a></div>
@@ -501,6 +496,14 @@ dialog h3{margin:0;font-size:22px}
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog id="rqDlg" aria-labelledby="rqT"><form class="rq" id="rqForm" method="dialog" style="direction:rtl;border:0">
+  <h3 id="rqT">📝 طلب جديد للفريق</h3>
+  <textarea id="rqText" rows="3" required placeholder="شو بدك ينعمل؟ (مثلاً: غيّري بايو إنستغرام اليوم)"></textarea>
+  <div class="rq-row"><select id="rqWho" aria-label="لمين"></select></div>
+  <div class="rq-row"><label class="rq-d">لإمتى <input type="date" id="rqDue"></label><label class="rq-u"><input type="checkbox" id="rqUrg"> عاجل</label></div>
+  <div class="hint" id="rqMsg" role="status"></div>
+  <div class="dacts"><button class="pri" type="submit">أرسل الطلب</button><button type="button" id="rqCancel">إلغاء</button></div>
+</form></dialog>
 <dialog id="npDlg" aria-labelledby="npT"><form id="npForm" method="dialog" style="direction:rtl">
   <h3 id="npT">➕ منشور جديد</h3>
   <div class="np-st wait" id="npSt" role="status">عم نفحص النشر الفوري…</div>
@@ -532,6 +535,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
