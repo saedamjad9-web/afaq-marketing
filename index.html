@@ -171,6 +171,7 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <nav class="tabs" id="tabs">
+  <button type="button" class="np-top" data-npo data-npopen>➕ منشور جديد</button>
   <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
   <a href="#work">📋 شغل مفتوح <span class="c" id="tcW">0</span></a>
   <a href="#perf">📈 الأداء</a>
@@ -186,6 +187,8 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
   <span id="tcT" hidden></span>
 </nav>
 <style>
+nav.tabs .np-top{flex:none;order:-1;background:var(--gold);color:#0b1f45;border:0;border-radius:10px;font-weight:900;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(214,174,90,.45)}nav.tabs .np-top:hover{filter:brightness(1.05)}
+.np-st{border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;line-height:1.7}.np-st.ok{background:#dcf5e6;color:#11643a}.np-st.no{background:#fff3d6;color:#8a5a00}.np-st.wait{background:#eef1f6;color:#5d6a82}
 nav.tabs .more-t{flex:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-weight:800;padding:0 14px;min-height:44px;cursor:pointer}
 nav.tabs .xt{display:none;gap:4px}nav.tabs.open .xt{display:flex}
 .story{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);margin-bottom:22px;line-height:2;font-size:clamp(16px,1.6vw,18px);max-width:860px}
@@ -343,13 +346,11 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
   <div id="hmStuck"></div>
   <div class="hm-h"><h3>📊 الأحسن والأضعف (حسب النقرات)</h3><a href="#perf" class="ghost">كل الأداء</a></div>
   <div id="hmBW"></div>
-  <div class="np-bar np-sm" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» أو ابعته لموظفة النشر.</span></div>
 </section>
 <dialog id="drw" aria-labelledby="drwT"><div class="db" id="drwB"></div></dialog>
 
 <section class="band view" id="v-approvals">
   <div class="vh"><div><h2>شغل مفتوح: الموافقات والنشر</h2><p>ما في إشي بينزل على أي صفحة أو موقع قبل موافقة سائد على نفس المنشور. سائد بيوافق أو بيرفض. بعد الموافقة الطلب بينتقل لطابور النشر، وموظفة النشر هي الوحيدة اللي بتنزّل أو بتعدّل على الصفحات.</p></div></div>
-  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» أو ابعته لموظفة النشر.</span></div>
   <div id="lAp"></div>
 </section>
 
@@ -479,6 +480,7 @@ dialog h3{margin:0;font-size:22px}
 
 <dialog id="npDlg" aria-labelledby="npT"><form id="npForm" method="dialog" style="direction:rtl">
   <h3 id="npT">➕ منشور جديد</h3>
+  <div class="np-st wait" id="npSt" role="status">عم نفحص النشر الفوري…</div>
   <div class="f1"><label for="npText">نص المنشور</label><textarea id="npText" required placeholder="اكتب البوست هون زي ما بدك ينزل بالضبط…"></textarea></div>
   <div class="f1"><label for="npFiles">صور أو فيديو (اختياري)</label><input type="file" id="npFiles" multiple accept="image/*,video/*"></div>
   <div class="np-thumbs" id="npThumbs"></div>
@@ -507,6 +509,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

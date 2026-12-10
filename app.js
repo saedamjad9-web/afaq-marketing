@@ -330,7 +330,7 @@ function apCard(x,nm){const p=x.status==='pending';
   <div class="who">من: ${esc(nm[x.agent]||x.agent)}${x.createdAt?' · '+esc(ago(x.createdAt)):''}${x.ref?` · <a href="#reports" data-rpgo="${esc(x.ref)}">التفاصيل بالتسليمات</a>`:''}</div>
   <div class="sm${x.kind==='owner-post'?' pre':''}">${esc(x.summary)}</div>${x.kind==='owner-post'?upBlock(x):''}${x.audit?`<div class="who" style="background:${x.audit==='ok'||x.audit==='fixed'?'#e7f6ee':x.audit==='fix'?'#fff6e0':'#fde8e8'};border-radius:8px;padding:6px 10px;color:#1b2438"><b>🔎 نزار (المدقق): ${x.audit==='ok'?'جاهز للموافقة':x.audit==='fixed'?'انعدّل حسب ملاحظاته — جاهز لقرارك':x.audit==='fix'?'بحاجة تعديل قبل الموافقة':'لا يُوافق عليه الآن'}</b>${x.auditNote?' — '+esc(x.auditNote):''}</div>`:''}${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
   ${p?`<textarea data-apnote="${esc(x._id)}" placeholder="ملاحظة أو تعديل (اختياري)" aria-label="ملاحظة"></textarea><div class="acts"><button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(x._id)}">✗ مش موافق</button></div>`
-  :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ نفّذتها موظفة النشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 بانتظار موظفة النشر</b>${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
+  :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ نفّذتها موظفة النشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 بانتظار موظفة النشر</b>${x.stage==='publishing'?(Date.now()-Date.parse(x.instantStarted||x.createdAt)>5*6e4?'<div style="color:#a61b1b;font-weight:800">⚠️ النشر الفوري ما خلص. افتحي صفحة فيسبوك وإنستغرام وتأكدي إذا انتشر قبل ما تنشريه.</div>':'<div style="color:#8a5a00;font-weight:800">⏳ عم ينشر تلقائياً هلأ — استني.</div>'):''}${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
 function tl(x){const st=x.publish==='done'?3:x.stage==='ready'?2:1;const L=['وافقت','الفريق شغّال','جاهز للنشر','انتشر'];
   return `<div class="tl" role="list">${L.map((l,i)=>`<span role="listitem" class="${i<=st?'on':''}${i===st&&st<3?' cur':''}">${l}</span>`).join('')}</div>${x.stageNote?`<div class="who"><b>شو صار:</b> ${esc(x.stageNote)}</div>`:''}${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`}
 function agentNames(){const nm={};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' — ':'')+(a.title||a.name));return nm}
@@ -542,7 +542,14 @@ document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-npopen]');if(o){if(ME.role!=='owner'){deny();return}openNewPost();return}
   const c=e.target.closest('[data-upcopy]');if(c){const x=S.approvals.find(a=>a._id===c.dataset.upcopy);if(!x)return;
     try{await navigator.clipboard.writeText(x.summary||'');toast('انسخ النص ✓')}catch(err){toast('ما قدرت أنسخ — حدد النص وانسخه يدوي')}return}});
-function openNewPost(){
+let NPREADY=null;
+async function pingPublish(){const el=$('npSt');el.className='np-st wait';el.textContent='عم نفحص النشر الفوري…';
+  try{const {data,error}=await sb.functions.invoke('publish-now',{body:{ping:true}});let r=data;if(error){try{r=await error.context.json()}catch(_){r=null}}
+    NPREADY=!!(r&&r.ready);
+    if(NPREADY){el.className='np-st ok';el.textContent='⚡ النشر الفوري شغّال: فيسبوك'+(r.ig?' وإنستغرام':'')+' بينزلوا خلال ثواني (الفيديو لحد دقيقتين). لينكدإن وجوجل بتنشرهم موظفة النشر.'}
+    else{el.className='np-st no';el.textContent='⚠️ النشر الفوري مش مفعّل لسا ('+((r&&(r.why||r.error))||'ما قدرنا نفحص')+'). إذا كبست «انشر فوراً» المنشور بيروح لموظفة النشر.'}}
+  catch(e){NPREADY=false;el.className='np-st no';el.textContent='⚠️ ما قدرنا نفحص النشر الفوري. المنشور رح يروح لموظفة النشر.'}}
+function openNewPost(){pingPublish();
   $('npForm').reset();$('npThumbs').innerHTML='';$('npMsg').textContent='';$('npAtL').hidden=true;$('npSend').disabled=false;$('npNow').disabled=false;$('npDlg').showModal()}
 $('npCancel').addEventListener('click',()=>$('npDlg').close());
 $('npWhen').addEventListener('change',()=>{$('npAtL').hidden=$('npWhen').value!=='at'});
@@ -560,7 +567,7 @@ async function toJpeg(f){ // IG needs JPEG; also keeps uploads small
 const PLINK={fb:'فيسبوك',ig:'إنستغرام'};
 $('npForm').addEventListener('submit',async e=>{e.preventDefault();
   if(ME.role!=='owner'){deny();return}
-  const instant=!(e.submitter&&e.submitter.id==='npSend');
+  let instant=!(e.submitter&&e.submitter.id==='npSend');const fellBack=instant&&NPREADY===false;if(fellBack)instant=false;
   const text=$('npText').value.trim(),plats=[...document.querySelectorAll('input[name=npP]:checked')].map(i=>i.value),msg=$('npMsg');
   let files=[...$('npFiles').files];
   if(!text){msg.textContent='اكتب نص المنشور.';return}
@@ -572,7 +579,7 @@ $('npForm').addEventListener('submit',async e=>{e.preventDefault();
   if(instant&&when!=='asap'){msg.textContent='«انشر فوراً» بينشر هلأ. للموعد المحدد استخدم «أرسل لموظفة النشر».';return}
   $('npNow').disabled=true;$('npSend').disabled=true;
   const id='up-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const media=[];
-  const done=()=>{$('npNow').disabled=false;$('npSend').disabled=false};
+  let saved=false;const done=()=>{if(saved)return;$('npNow').disabled=false;$('npSend').disabled=false};
   try{
     msg.textContent='عم نجهّز الملفات…';files=await Promise.all(files.map(toJpeg));
     for(const [i,f] of files.entries()){msg.textContent='عم نرفع الملف '+(i+1)+' من '+files.length+'…';
@@ -582,20 +589,23 @@ $('npForm').addEventListener('submit',async e=>{e.preventDefault();
     msg.textContent='عم نحفظ…';
     const now=new Date().toISOString(),first=text.split('\n').find(l=>l.trim())||text;
     await db.collection('approvals').doc(id).set({title:'📝 منشور سائد: '+first.trim().slice(0,70),summary:text,kind:'owner-post',agent:'saed',
-      status:'approved',decidedAt:now,createdAt:now,stage:'ready',platforms:plats,media,when,pubNote:$('npNote').value.trim(),
+      status:'approved',decidedAt:now,createdAt:now,platforms:plats,media,when,pubNote:$('npNote').value.trim(),
+      stage:instant&&plats.some(p=>p==='fb'||p==='ig')?'publishing':'ready',
       stageNote:(instant?'نشر فوري — ':'جاهز للنشر على: ')+plats.map(k=>PLAT[k]).join('، ')+(when==='asap'?'':''),
-      publishSteps:'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
-    db.refresh(['approvals']);
-    if(!instant){msg.textContent='✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200);return}
+      publishSteps:(instant&&plats.some(p=>p==='fb'||p==='ig')?'⏳ عم ينشر تلقائياً على فيسبوك/إنستغرام — لا تنشري هناك لحد ما تتحدّث هالخانة. ':'')+'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
+    saved=true;db.refresh(['approvals']);
+    if(!instant){msg.textContent=fellBack?'⚠️ النشر الفوري مش مفعّل، فالمنشور انبعت لموظفة النشر ✓':'✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200);return}
     if(!plats.some(p=>p==='fb'||p==='ig')){msg.textContent='✅ انحفظ. لينكدإن وجوجل بتنشرهم موظفة النشر.';done();return}
     msg.textContent='⚡ عم ننشر على '+plats.filter(p=>PLINK[p]).map(p=>PLINK[p]).join(' و')+'…'+(media.some(f=>/\.(mp4|mov|webm|m4v)$/i.test(f))?'\n(الفيديو ممكن ياخد دقيقة أو دقيقتين)':'');
     const {data,error}=await sb.functions.invoke('publish-now',{body:{id}});
     let res=data;if(error){try{res=await error.context.json()}catch(_){res={error:error.message}}}
-    if(!res||res.error){msg.innerHTML=esc('⚠️ ما انتشر: '+((res&&res.error)||'خطأ'))+'<br>'+esc('المنشور محفوظ بطابور النشر، وموظفة النشر بتقدر تنزّله.');done();db.refresh(['approvals']);return}
+    if(!res||res.error){
+      try{const q=await sb.from('docs').select('data').eq('collection','approvals').eq('id',id).maybeSingle();const d=q.data&&q.data.data;if(d&&!d.instantStarted)await db.collection('approvals').doc(id).update({stage:'ready',stageNote:'النشر الفوري ما زبط ('+((res&&res.error)||'خطأ')+') — راح لموظفة النشر',publishSteps:'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'.'})}catch(_){}
+      msg.innerHTML=esc('⚠️ ما انتشر: '+((res&&res.error)||'خطأ'))+'<br>'+esc('المنشور محفوظ وراح لموظفة النشر. لا تكبس مرة ثانية.');db.refresh(['approvals']);return}
     const r=res.results||{};
     msg.innerHTML=Object.keys(r).map(k=>r[k].ok?`✅ ${esc(PLINK[k])}: <a href="${esc(r[k].link)}" target="_blank" rel="noopener">شوف المنشور</a>`:`⚠️ ${esc(PLINK[k])}: ${esc(r[k].error||'ما زبط')}`).join('<br>')
       +((res.manual||[]).length?'<br>'+esc('⏳ '+res.manual.map(p=>p==='li'?'لينكدإن':'جوجل').join(' و')+': راح لموظفة النشر.'):'');
-    toast(res.ok?'انتشر ✓':'انتشر جزئياً');db.refresh(['approvals','activity']);done();$('npNow').disabled=true}
+    toast(res.ok?'انتشر ✓':'انتشر جزئياً');db.refresh(['approvals','activity'])}
   catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')+(media.length?'\n(انرفع '+media.length+' ملف قبل الخطأ)':'');done()}});
 /* ===== login (Supabase magic link) + data ===== */
 const CFG=window.AFAQ_CONFIG||{};
