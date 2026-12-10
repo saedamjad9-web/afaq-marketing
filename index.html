@@ -176,6 +176,7 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
   <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
   <a href="#work">📋 شغل مفتوح <span class="c" id="tcW">0</span></a>
   <a href="#perf">📈 الأداء</a>
+  <a href="#hr">📑 التقارير <span class="c" id="tcHR">0</span></a>
   <a href="#leads">🎯 الطلبات <span class="c" id="tcL">0</span></a>
   <a href="#comments">💬 التعليقات <span class="c" id="tcC">0</span></a>
   <button type="button" class="more-t" id="moreT" aria-expanded="false">المزيد ▾</button>
@@ -350,6 +351,21 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
 .ag ul,.ag .au,.feed,#v-team h2{display:none}
 .ap{gap:6px;padding:12px 14px}
 .np-st{font-size:13px;padding:6px 10px}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:22px}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ch h3{margin:0 0 2px;font-size:16px}.ch .cap{color:var(--mute);font-size:12px;margin:0 0 8px}
+.ch svg{width:100%;height:auto;display:block;overflow:visible}
+.ch svg text{font-family:inherit;fill:var(--ink)}.ch svg .mut{fill:var(--mute)}
+.ch svg .bar{fill:var(--cbar)}.ch svg .bar2{fill:var(--cbar2)}.ch svg .grid{stroke:var(--line)}
+.ch svg g.m:hover .bar,.ch svg g.m:hover .bar2{opacity:.8}
+:root{--cbar:light-dark(#2b4f8f,#86a8e8);--cbar2:light-dark(#b8862b,#e7be62)}
+.ftiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ftiles div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.ftiles b{display:block;font-size:26px}.ftiles span{font-size:13px;color:var(--mute);font-weight:800}.ftiles i{font-style:normal;font-size:12px;color:var(--ok);font-weight:800}
+.hr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.hr-tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.hr-tiles b{display:block;font-size:28px}.hr-tiles span{color:var(--mute);font-weight:800;font-size:13px}.hr-tiles .bad b{color:#c23}
+.hr-h{font-size:17px;margin:16px 0 8px}
+@media(max-width:700px){.hr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band view" id="v-home">
   <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p id="hmRange">الأرقام المهمة، وشو مستنيك.</p></div>
@@ -360,8 +376,8 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
   <div id="hmPend"></div>
   <div class="hm-h"><h3>✅ شو تعمل هالأسبوع</h3><a href="#work" class="ghost">كل المهام</a></div>
   <div id="hmDo"></div>
-  <div class="hm-h"><h3>👩‍💼 متابعة التأخير <span class="hint" id="hrName"></span></h3><span class="hint">مين متأخر وعلى شو</span></div>
-  <div id="hmStuck"></div>
+  <div class="hm-h"><h3>👩‍💼 متابعة التأخير</h3><a href="#hr" class="ghost">التقرير كامل</a></div>
+  <div id="hmHR"></div>
   <div class="hm-h"><h3>📊 الأحسن والأضعف (حسب النقرات)</h3><a href="#perf" class="ghost">كل الأداء</a></div>
   <div id="hmBW"></div>
 </section>
@@ -432,8 +448,17 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
 </section>
 
 <section class="band view" id="v-perf">
+  <div class="charts" id="perfCharts"></div>
   <div class="vh"><div><h2>الأداء حسب البرنامج</h2><p>من أول منشور لليوم. «طلبات» و«تعاقد» من جدول الطلبات.</p></div></div>
   <div class="scroll" style="margin-bottom:22px"><table class="stack"><thead><tr><th>البرنامج</th><th class="n">منشورات</th><th class="n">مشاهدات</th><th class="n">نقرات</th><th class="n">نسبة النقر</th><th class="n">طلبات</th><th class="n">تعاقد</th></tr></thead><tbody id="tProg"></tbody></table></div>
+</section>
+<section class="band view" id="v-hr">
+  <div class="vh"><div><h2>📑 تقرير المتابعة — <span id="hrName"></span></h2></div></div>
+  <div class="hr-tiles" id="hrTiles"></div>
+  <h3 class="hr-h">مين متأخر</h3>
+  <div id="hmStuck"></div>
+  <h3 class="hr-h">كل شخص</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>الشخص</th><th class="n">مفتوحة</th><th class="n">متأخرة</th><th class="n">خلصت</th><th class="n">بموعدها</th></tr></thead><tbody id="tHR"></tbody></table></div>
 </section>
 <section class="band view" id="v-posts">
   <div class="vh"><div><h2>المنشورات وأداؤها</h2><p>من الفكرة للنشر، مع أرقام كل منصة.</p></div>
@@ -535,6 +560,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

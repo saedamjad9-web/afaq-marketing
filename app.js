@@ -162,7 +162,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const el=e.target;
-  if(el.dataset.tk&&db){if(!canEdit('tasks')){deny();el.checked=!el.checked;return}try{await db.collection('tasks').doc(el.dataset.tk).update({done:el.checked})}catch(err){toast('ما انحفظ');el.checked=!el.checked}}
+  if(el.dataset.tk&&db){if(!canEdit('tasks')){deny();el.checked=!el.checked;return}try{await db.collection('tasks').doc(el.dataset.tk).update({done:el.checked,doneAt:el.checked?new Date().toISOString():''})}catch(err){toast('ما انحفظ');el.checked=!el.checked}}
   else if(el.dataset.reply&&db&&canEdit('comments')){const c=S.comments.find(x=>x._id===el.dataset.reply);if(c&&c.reply!==el.value){try{await db.collection('comments').doc(c._id).update({reply:el.value});toast('انحفظ الرد')}catch(err){toast('ما انحفظ')}}}
   else if(['fPlat','fStat'].includes(el.id))renderPosts();
   else if(el.id==='fCm')renderComments();
@@ -455,7 +455,7 @@ function leadRow(l){const late=l.next&&l.next<today()&&!['won','lost'].includes(
 function renderLeads(){if(!$('tLeads'))return;const f=$('fLd').value;
   const list=S.leads.filter(l=>f==='open'?!['won','lost'].includes(l.status):(!f||l.status===f)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   $('tLeads').innerHTML=list.length?list.map(leadRow).join(''):`<tr><td colspan="7"><div class="empty">${S.leads.length?'ما في طلبات بهالفلتر.':'لسا ما انسجّل ولا طلب. أول ما مدرسة أو معلم يتواصل (واتساب، تعليق، تلفون) اكبس «+ طلب تسجيل».'}</div></td></tr>`}
-function renderPerf(){if(!$('tProg'))return;const pub=S.posts.filter(p=>p.status==='pub');const R={};
+function renderPerf(){if(!$('tProg'))return;renderCharts();const pub=S.posts.filter(p=>p.status==='pub');const R={};
   pub.forEach(p=>{const k=progOf(p);const r=R[k]=R[k]||{n:0,v:0,c:0,l:0,w:0};r.n++;r.v+=num(p.views);r.c+=num(p.clicks)});
   S.leads.forEach(l=>{const k=PROG[l.program]?l.program:'other';const r=R[k]=R[k]||{n:0,v:0,c:0,l:0,w:0};r.l++;if(l.status==='won')r.w++});
   const ks=Object.keys(R).sort((a,b)=>(R[b].l-R[a].l)||(R[b].c-R[a].c)||(R[b].v-R[a].v));
@@ -473,7 +473,7 @@ function hrPanel(stuck){const t0=today(),G={};
   stuck.forEach(x=>add(x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent,{txt:x.title,late:daysSince(x.decidedAt),k:'موافقة'}));
   const open=S.tasks.filter(t=>!t.done&&t.kind==='request');
   const ks=Object.keys(G).sort((a,b)=>G[b].length-G[a].length);
-  const hr=S.agents.find(a=>a._id===HRID);if($('hrName'))$('hrName').textContent=hr?'— '+(hr.person||hr.name):'';
+  const hr=S.agents.find(a=>a._id===HRID);if($('hrName'))$('hrName').textContent=hr?(hr.person||hr.name):'منى';
   if(!ks.length)return `<p class="hint">ما حدا متأخر.${open.length?' في '+open.length+' طلبات مفتوحة بمواعيدها.':''}</p>`;
   return ks.map(w=>{const L=G[w].sort((a,b)=>b.late-a.late);
     const msg=`مرحبا ${w}، تذكير من متابعة آفاق:\n`+L.map(i=>`• ${i.txt} (متأخر ${dTxt(i.late)})`).join('\n')+`\nشو الموعد الجديد؟ وإذا في إشي معطّلك احكيلنا.`;
@@ -487,6 +487,43 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='rqForm')return;e.
   try{await db.collection('tasks').doc('rq-'+Date.now().toString(36)).set({title:txt,owner:lab,agent:who,due,prio:$('rqUrg').checked?'high':'mid',done:false,kind:'request',from:'سائد',createdAt:new Date().toISOString()});
     $('rqText').value='';$('rqUrg').checked=false;$('rqDue').value=dAdd(today(),2);msg.textContent='✅ انبعت لـ '+lab+' — موعده '+due;toast('انبعت الطلب لـ '+lab+' ✓');setTimeout(()=>$('rqDlg').close(),900)}
   catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')}});
+
+function renderHR(stuck){if(!$('tHR'))return;const t0=today();
+  const P={};const g=w=>P[w]=P[w]||{open:0,late:0,done:0,ontime:0,oldest:0};
+  S.tasks.filter(t=>!/^\s*سائد/.test(t.owner||'')&&(t.owner||t.agent)).forEach(t=>{const r=g(personOf(t));
+    if(t.done){r.done++;if(!t.due||!t.doneAt||t.doneAt.slice(0,10)<=t.due)r.ontime++}
+    else{r.open++;if(t.due&&t.due<t0){r.late++;r.oldest=Math.max(r.oldest,daysSince(t.due+'T00:00:00'))}}});
+  stuck.forEach(x=>{const w=x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent;const r=g(w);r.open++;r.late++;r.oldest=Math.max(r.oldest,daysSince(x.decidedAt))});
+  const ks=Object.keys(P).sort((a,b)=>P[b].late-P[a].late||P[b].open-P[a].open);
+  const tot=ks.reduce((a,k)=>(a.open+=P[k].open,a.late+=P[k].late,a.done+=P[k].done,a.ontime+=P[k].ontime,a),{open:0,late:0,done:0,ontime:0});
+  const lateP=ks.filter(k=>P[k].late).length;
+  $('tcHR').textContent=tot.late;
+  $('hrTiles').innerHTML=`<div><b>${fmt(tot.open)}</b><span>شغلات مفتوحة</span></div><div class="${tot.late?'bad':''}"><b>${fmt(tot.late)}</b><span>متأخرة</span></div><div><b>${fmt(lateP)}</b><span>أشخاص متأخرين</span></div><div><b>${tot.done?pct(tot.ontime,tot.done):'—'}</b><span>خلصت بموعدها</span></div>`;
+  $('tHR').innerHTML=ks.length?ks.map(k=>{const r=P[k];return `<tr><td data-l="الشخص"><b>${esc(k)}</b></td><td class="n" data-l="مفتوحة">${fmt(r.open)}</td><td class="n" data-l="متأخرة">${r.late?`<b style="color:#c23">${fmt(r.late)}</b> <span class="hint">(أقدم ${dTxt(r.oldest)})</span>`:'٠'}</td><td class="n" data-l="خلصت">${fmt(r.done)}</td><td class="n" data-l="بموعدها">${r.done?pct(r.ontime,r.done):'—'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في شغل مسجّل.</div></td></tr>';
+  if($('hmHR'))$('hmHR').innerHTML=tot.late?`<p><b style="color:#c23">${fmt(tot.late)} شغلات متأخرة</b> عند ${fmt(lateP)} ${lateP===1?'شخص':'أشخاص'}. <a href="#hr">شوف مين</a></p>`:'<p class="hint">ما حدا متأخر.</p>';
+}
+/* ===== performance charts (inline SVG, no libraries) ===== */
+function hbars(rows,{cls='bar',fmtv=v=>fmt(v),max}={}){const W=420,lh=30,lw=150,H=rows.length*lh+6,mx=max||Math.max(1,...rows.map(r=>r.v));
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" style="direction:ltr">${rows.map((r,i)=>{const y=i*lh+4,w=Math.max(r.v>0?3:0,(W-lw-60)*r.v/mx);
+    return `<g class="m"><title>${esc(r.l)}: ${esc(fmtv(r.v))}${r.t?' — '+esc(r.t):''}</title><text x="${W}" y="${y+17}" text-anchor="end" font-size="13" font-weight="700">${esc(r.l)}</text><rect class="${cls}" x="${W-lw-w}" y="${y+5}" width="${w}" height="16" rx="4"/><text class="mut" x="${W-lw-w-6}" y="${y+17}" text-anchor="end" font-size="12" font-weight="800">${esc(fmtv(r.v))}</text></g>`}).join('')}</svg>`}
+function vbars(rows){const W=420,H=170,pb=26,pt=14,n=rows.length||1,bw=Math.min(36,(W-20)/n-8),mx=Math.max(1,...rows.map(r=>r.v));
+  const sx=i=>W-10-(i+.5)*((W-20)/n);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" style="direction:ltr"><line class="grid" x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>${rows.map((r,i)=>{const h=(H-pb-pt)*r.v/mx,x=sx(i)-bw/2;
+    return `<g class="m"><title>${esc(r.l)}: ${esc(fmt(r.v))} مشاهدة</title><rect class="bar" x="${x}" y="${H-pb-h}" width="${bw}" height="${Math.max(h,r.v?2:0)}" rx="4"/><text class="mut" x="${sx(i)}" y="${H-pb-h-4}" text-anchor="middle" font-size="11" font-weight="800">${esc(fmt(r.v))}</text><text class="mut" x="${sx(i)}" y="${H-8}" text-anchor="middle" font-size="11">${esc(r.l)}</text></g>`}).join('')}</svg>`}
+function renderCharts(){const el=$('perfCharts');if(!el)return;const pub=S.posts.filter(p=>p.status==='pub');if(!pub.length){el.innerHTML='';return}
+  const R={};pub.forEach(p=>{const k=progOf(p);const r=R[k]=R[k]||{v:0,c:0};r.v+=num(p.views);r.c+=num(p.clicks)});
+  const ks=Object.keys(R);
+  const byViews=ks.map(k=>({l:PROG[k],v:R[k].v})).sort((a,b)=>b.v-a.v);
+  const byRate=ks.map(k=>({l:PROG[k],v:R[k].v?R[k].c/R[k].v*100:0,t:`${fmt(R[k].c)} نقرات من ${fmt(R[k].v)} مشاهدة`})).sort((a,b)=>b.v-a.v);
+  const D={};pub.forEach(p=>{if(p.date)D[p.date]=(D[p.date]||0)+num(p.views)});
+  const days=Object.keys(D).sort().slice(-10).map(d=>({l:d.slice(8)+'/'+String(+d.slice(5,7)),v:D[d]}));
+  const F=[...S.followers].sort((a,b)=>String(a.date).localeCompare(String(b.date)));const last=F[F.length-1]||{};
+  const prev=k=>{for(let i=F.length-2;i>=0;i--){if(F[i][k]!==''&&F[i][k]!=null)return num(F[i][k])}return null};
+  const ft=[['fb','فيسبوك'],['ig','إنستغرام'],['li','لينكد إن']].map(([k,l])=>{const v=last[k],p=prev(k);return `<div><b>${v===''||v==null?'—':fmt(v)}</b><span>${l}</span><i>${p!=null&&v!==''&&v!=null&&num(v)!==p?(num(v)>p?'+':'')+fmt(num(v)-p)+' من آخر قراءة':''}</i></div>`}).join('');
+  el.innerHTML=`<div class="ch"><h3>نسبة النقر على الرابط حسب البرنامج</h3><p class="cap">النقرات ÷ المشاهدات، من أول منشور</p>${hbars(byRate,{cls:'bar2',fmtv:v=>v.toFixed(1)+'%'})}</div>
+   <div class="ch"><h3>المشاهدات حسب البرنامج</h3><p class="cap">مجموع كل المنصات</p>${hbars(byViews)}</div>
+   <div class="ch"><h3>المشاهدات حسب يوم النشر</h3><p class="cap">آخر ${days.length} أيام فيها نشر</p>${vbars(days)}</div>
+   <div class="ch"><h3>المتابعين</h3><p class="cap">آخر قراءة: ${esc(last.date||'—')}</p><div class="ftiles">${ft}</div></div>`}
 function renderHome(){if(!$('hmPend'))return;
   const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;
   $('hmRange').textContent=W.v==='all'?'من أول منشور لليوم':`من ${dAr(W.from)} لـ ${dAr(W.to)}`;
@@ -506,7 +543,7 @@ function renderHome(){if(!$('hmPend'))return;
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
   $('tcW').textContent=pend.length+stuck.length;
-  $('hmStuck').innerHTML=hrPanel(stuck);fillWho();
+  $('hmStuck').innerHTML=hrPanel(stuck);fillWho();renderHR(stuck);
   const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
   const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
   const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];
@@ -535,7 +572,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(
 
 document.addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select'))return;const c=e.target.closest('.ap .sm,.pubq .sm,.ap .who,.tk .tm,.ag .at,#tLeads td div,#tPosts td div,#tKpi td div');if(c)c.classList.toggle('open')});
 /* tabs on hash */
-const views=['home','team','approvals','preview','reports','perf','posts','leads','comments','followers','tasks'];
+const views=['home','team','approvals','preview','reports','perf','hr','posts','leads','comments','followers','tasks'];
 const GROUP={work:['approvals','tasks'],perf:['perf','posts','followers'],approvals:['approvals','tasks'],tasks:['approvals','tasks'],posts:['perf','posts','followers'],followers:['perf','posts','followers']};
 const TABOF={approvals:'work',tasks:'work',posts:'perf',followers:'perf'};
 function route(){const h=location.hash.slice(1);const v=GROUP[h]||views.includes(h)?h:'home';const show=GROUP[v]||[v];
@@ -674,7 +711,7 @@ function startData(){
       S[col]=snap.docs.map(d=>Object.assign({_id:d.id},d.data()));
       if(!snap.metadata.fromCache){got.add(col);if(got.size>=10){clearTimeout(timer);$('status').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}}
       if(['posts','comments','tasks','leads'].includes(col))renderTop();if(col==='posts'||col==='leads'){renderPerf();renderKpis();renderHome()}
-      ({leads:renderLeads,posts:renderPosts,comments:renderComments,tasks:()=>{renderTasks();renderAgents();renderHome()},followers:()=>{renderFollowers();renderHome()},agents:()=>{renderAgents();renderReports();renderOffice();renderHome()},activity:renderAgents,reports:renderReports,approvals:()=>{S._apLoaded=true;renderApprovals();renderAgents();renderHome()},kpis:renderKpis})[col]();
+      ({leads:renderLeads,posts:renderPosts,comments:renderComments,tasks:()=>{renderTasks();renderAgents();renderHome()},followers:()=>{renderFollowers();renderHome();renderCharts()},agents:()=>{renderAgents();renderReports();renderOffice();renderHome()},activity:renderAgents,reports:renderReports,approvals:()=>{S._apLoaded=true;renderApprovals();renderAgents();renderHome()},kpis:renderKpis})[col]();
     },err=>{clearTimeout(timer);$('status').textContent='صار خطأ بتحميل البيانات ('+(err&&err.code||'')+').'});
   }
 }
