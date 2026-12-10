@@ -15,7 +15,7 @@ const progOf=p=>p.program&&PROG[p.program]?p.program:(Object.keys(PROGK).find(k=
 const SRC={whatsapp:'واتساب',fb:'فيسبوك',ig:'إنستغرام',li:'لينكد إن',gbp:'جوجل',web:'موقع التسجيل',call:'اتصال',referral:'توصية',other:'غيره'};
 const LST={new:'جديد',contacted:'تم التواصل',meeting:'اجتماع / عرض',won:'تعاقد',lost:'ما زبط'};
 const dAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const pct=(a,b)=>b?((a/b*100).toFixed(a/b<.1?1:0)+'%'):'—';
+const pct=(a,b)=>b?(a?((a/b*100).toFixed(a/b<.1?1:0)+'%'):'0%'):'—';
 const dAr=d=>d?new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'';
 function win(){const v=($('fWin')||{}).value||'7';const to=today();const from=v==='all'?'0000-00-00':dAdd(to,-(num(v)-1));return {v,from,to}}
 function stats(from,to){
@@ -474,12 +474,12 @@ function renderHome(){if(!$('hmPend'))return;
   $('tcH').textContent=pend.length;
   $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي بانتظار قرارك.</p>';
   const po={high:0,mid:1,low:2};
-  const mine=S.tasks.filter(t=>!t.done&&/سائد/.test(t.owner||'')).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
+  const mine=S.tasks.filter(t=>!t.done&&/^\s*سائد/.test(t.owner||'')).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
   $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في مهام عليك.</p>';
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
   $('tcW').textContent=pend.length+stuck.length;
-  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}ي</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>المسؤول: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span><span>وافقت ${esc(ago(x.decidedAt))}</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي عالق. 👌</p>';
+  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>المسؤول: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span><span>عالق من ${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)} أيام (وافقت ${esc(ago(x.decidedAt))})</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي عالق. 👌</p>';
   const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
   const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
   const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];
