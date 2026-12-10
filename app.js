@@ -532,13 +532,16 @@ function renderCharts(){const el=$('perfCharts');if(!el)return;const pub=S.posts
 const SECID=['sec-expert','sec-guard'];
 function renderSec(){const L=SECID.map(id=>S.agents.find(a=>a._id===id)).filter(Boolean);const hm=$('hmSec'),bx=$('secBox');if(!L.length){if(hm)hm.hidden=true;return}
   const stale=x=>!x.lastCheck||Date.now()-Date.parse(x.lastCheck)>2.2*36e5;
-  const iss=L.flatMap(x=>(x.issues||[]).map(t=>[x.person,t]));const st=L.filter(stale);
+  const iss=L.flatMap(x=>[...(x.issues||[]),...(x.staffIssues||[])].map(t=>[x.person,t]));const st=L.filter(stale);
   if(hm){hm.hidden=false;if(iss.length){hm.className='sec bad';hm.textContent='🚨 تنبيه أمني: '+iss[0][1]+(iss.length>1?' (+'+(iss.length-1)+')':'')+' — شوف التفاصيل'}
     else if(st.length){hm.className='sec stale';hm.textContent='⚠️ الفحص الأمني متوقف من أكثر من ساعتين ('+st.map(x=>x.person).join('، ')+')'}
     else{hm.className='sec ok';hm.textContent='🛡️ الحماية سليمة · '+L.map(x=>x.person+' فحص '+ago(x.lastCheck)).join(' · ')}}
   if(bx)bx.innerHTML=L.map(x=>{const h=x.hour||{};return `<div class="secp"><h4>${(x.issues||[]).length?'🚨':stale(x)?'⚠️':'✅'} ${esc(x.person)} — ${esc(x.title||'')}</h4>
     <div class="m">${esc(x.role||'')} · آخر فحص: ${x.lastCheck?esc(ago(x.lastCheck)):'لسا'} · ${num(x.checks||0)} فحص${x.lastAlert?' · آخر تنبيه: '+esc(ago(x.lastAlert)):''}${x._id==='sec-guard'&&x.hour?` · آخر ساعة: دخول ${num(h.logins||0)}، تعديل ${num(h.edits||0)}، حذف ${num(h.deletes||0)}`:''}</div>
-    ${(x.issues||[]).length||(x.warns||[]).length?`<ul>${(x.issues||[]).map(t=>`<li class="i">${esc(t)}</li>`).join('')}${(x.warns||[]).map(t=>`<li class="w">${esc(t)}</li>`).join('')}</ul>`:'<div class="m">كل الفحوصات سليمة.</div>'}</div>`}).join('')}
+    ${(x.issues||[]).length||(x.warns||[]).length?`<ul>${(x.issues||[]).map(t=>`<li class="i">${esc(t)}</li>`).join('')}${(x.warns||[]).map(t=>`<li class="w">${esc(t)}</li>`).join('')}</ul>`:'<div class="m">كل الفحوصات سليمة.</div>'}${x.staff?staffTable(x):''}</div>`}).join('')}
+function staffTable(x){const R=x.staff||[];return `<h4 style="margin-top:10px">👥 فحص الموظفين ${(x.staffIssues||[]).length?'🚨':'✅'} <span class="m">${x.staffCheck?esc(ago(x.staffCheck)):''}</span></h4>
+  <div class="m">ما حدا يعتمد أو ينشر بدون سائد · ما في أرقام غير مؤكدة · ما في أرقام تلفون غير رقم الشركة · ما في محتوى من aspfedu.com · ما في الاسم القديم</div>
+  <div class="scroll"><table><thead><tr><th>الموظف</th><th>شغله</th><th>آخر نشاط</th><th>الحالة</th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.person||r.id)}</b><div class="m">${esc(r.title||'')}</div></td><td>${num(r.items)}</td><td>${r.last?esc(ago(r.last)):'—'}</td><td>${(r.issues||[]).length?`<ul style="margin:0">${r.issues.map(t=>`<li class="i">${esc(t)}</li>`).join('')}</ul>`:'✅ سليم'}</td></tr>`).join('')}</tbody></table></div>`}
 function renderHome(){if(!$('hmPend'))return;renderSec();
   const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;
   $('hmRange').textContent=W.v==='all'?'من أول منشور لليوم':`من ${dAr(W.from)} لـ ${dAr(W.to)}`;
