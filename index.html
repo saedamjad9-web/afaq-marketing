@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://dizbuntaeeywhodsrwoa.supabase.co; media-src 'self' blob: https://dizbuntaeeywhodsrwoa.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://dizbuntaeeywhodsrwoa.supabase.co; media-src 'self' blob: https://dizbuntaeeywhodsrwoa.supabase.co; connect-src 'self' https://dizbuntaeeywhodsrwoa.supabase.co wss://dizbuntaeeywhodsrwoa.supabase.co; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<style id="antiClickjack">html{display:none!important}</style>
+<script src="antiframe.js"></script>
 <link rel="icon" href="logo.png">
 <title>مركز تسويق آفاق</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -533,7 +536,7 @@ dialog h3{margin:0;font-size:22px}
   <h3 id="npT">➕ منشور جديد</h3>
   <div class="np-st wait" id="npSt" role="status">عم نفحص النشر الفوري…</div>
   <div class="f1"><label for="npText">نص المنشور</label><textarea id="npText" required placeholder="اكتب البوست هون زي ما بدك ينزل بالضبط…"></textarea></div>
-  <div class="f1"><label for="npFiles">صور أو فيديو (اختياري)</label><input type="file" id="npFiles" multiple accept="image/*,video/*"></div>
+  <div class="f1"><label for="npFiles">صور أو فيديو (اختياري)</label><input type="file" id="npFiles" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"></div>
   <div class="np-thumbs" id="npThumbs"></div>
   <div class="f1"><label>وين ينزل؟</label>
     <div class="np-plat">
@@ -558,8 +561,8 @@ dialog h3{margin:0;font-size:22px}
   <div style="display:flex;gap:8px;justify-content:flex-start"><button class="pri" type="submit" id="passSave">حفظ</button><button type="button" id="passCancel">إلغاء</button></div>
 </form></dialog>
 <script src="config.js?v=3"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=22"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

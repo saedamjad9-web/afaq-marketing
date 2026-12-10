@@ -1,0 +1,1 @@
+(function(){if(window.top===window.self){var s=document.getElementById('antiClickjack');if(s)s.parentNode.removeChild(s)}else{try{window.top.location.replace(window.self.location.href)}catch(e){}}})();
