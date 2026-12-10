@@ -489,23 +489,23 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='rqForm')return;e.
   catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')}});
 
 function renderHR(stuck){if(!$('tHR'))return;const t0=today();
-  const P={};const g=w=>P[w]=P[w]||{open:0,late:0,done:0,ontime:0,oldest:0};
+  const P={};const g=w=>P[w]=P[w]||{open:0,late:0,done:0,ontime:0,meas:0,oldest:0};
   S.tasks.filter(t=>!/^\s*سائد/.test(t.owner||'')&&(t.owner||t.agent)).forEach(t=>{const r=g(personOf(t));
-    if(t.done){r.done++;if(!t.due||!t.doneAt||t.doneAt.slice(0,10)<=t.due)r.ontime++}
+    if(t.done){r.done++;if(t.due&&t.doneAt){r.meas++;if(t.doneAt.slice(0,10)<=t.due)r.ontime++}}
     else{r.open++;if(t.due&&t.due<t0){r.late++;r.oldest=Math.max(r.oldest,daysSince(t.due+'T00:00:00'))}}});
   stuck.forEach(x=>{const w=x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent;const r=g(w);r.open++;r.late++;r.oldest=Math.max(r.oldest,daysSince(x.decidedAt))});
   const ks=Object.keys(P).sort((a,b)=>P[b].late-P[a].late||P[b].open-P[a].open);
-  const tot=ks.reduce((a,k)=>(a.open+=P[k].open,a.late+=P[k].late,a.done+=P[k].done,a.ontime+=P[k].ontime,a),{open:0,late:0,done:0,ontime:0});
+  const tot=ks.reduce((a,k)=>(a.open+=P[k].open,a.late+=P[k].late,a.done+=P[k].done,a.ontime+=P[k].ontime,a.meas+=P[k].meas,a),{open:0,late:0,done:0,ontime:0,meas:0});
   const lateP=ks.filter(k=>P[k].late).length;
   $('tcHR').textContent=tot.late;
-  $('hrTiles').innerHTML=`<div><b>${fmt(tot.open)}</b><span>شغلات مفتوحة</span></div><div class="${tot.late?'bad':''}"><b>${fmt(tot.late)}</b><span>متأخرة</span></div><div><b>${fmt(lateP)}</b><span>أشخاص متأخرين</span></div><div><b>${tot.done?pct(tot.ontime,tot.done):'—'}</b><span>خلصت بموعدها</span></div>`;
-  $('tHR').innerHTML=ks.length?ks.map(k=>{const r=P[k];return `<tr><td data-l="الشخص"><b>${esc(k)}</b></td><td class="n" data-l="مفتوحة">${fmt(r.open)}</td><td class="n" data-l="متأخرة">${r.late?`<b style="color:#c23">${fmt(r.late)}</b> <span class="hint">(أقدم ${dTxt(r.oldest)})</span>`:'٠'}</td><td class="n" data-l="خلصت">${fmt(r.done)}</td><td class="n" data-l="بموعدها">${r.done?pct(r.ontime,r.done):'—'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في شغل مسجّل.</div></td></tr>';
+  $('hrTiles').innerHTML=`<div><b>${fmt(tot.open)}</b><span>شغلات مفتوحة</span></div><div class="${tot.late?'bad':''}"><b>${fmt(tot.late)}</b><span>متأخرة</span></div><div><b>${fmt(lateP)}</b><span>أشخاص متأخرين</span></div><div><b>${tot.meas?pct(tot.ontime,tot.meas):'—'}</b><span>خلصت بموعدها</span></div>`;
+  $('tHR').innerHTML=ks.length?ks.map(k=>{const r=P[k];return `<tr><td data-l="الشخص"><b>${esc(k)}</b></td><td class="n" data-l="مفتوحة">${fmt(r.open)}</td><td class="n" data-l="متأخرة">${r.late?`<b style="color:#c23">${fmt(r.late)}</b> <span class="hint">(أقدم ${dTxt(r.oldest)})</span>`:'٠'}</td><td class="n" data-l="خلصت">${fmt(r.done)}</td><td class="n" data-l="بموعدها">${r.meas?pct(r.ontime,r.meas):'—'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في شغل مسجّل.</div></td></tr>';
   if($('hmHR'))$('hmHR').innerHTML=tot.late?`<p><b style="color:#c23">${fmt(tot.late)} شغلات متأخرة</b> عند ${fmt(lateP)} ${lateP===1?'شخص':'أشخاص'}. <a href="#hr">شوف مين</a></p>`:'<p class="hint">ما حدا متأخر.</p>';
 }
 /* ===== performance charts (inline SVG, no libraries) ===== */
 function hbars(rows,{cls='bar',fmtv=v=>fmt(v),max}={}){const W=420,lh=30,lw=150,H=rows.length*lh+6,mx=max||Math.max(1,...rows.map(r=>r.v));
   return `<svg viewBox="0 0 ${W} ${H}" role="img" style="direction:ltr">${rows.map((r,i)=>{const y=i*lh+4,w=Math.max(r.v>0?3:0,(W-lw-60)*r.v/mx);
-    return `<g class="m"><title>${esc(r.l)}: ${esc(fmtv(r.v))}${r.t?' — '+esc(r.t):''}</title><text x="${W}" y="${y+17}" text-anchor="end" font-size="13" font-weight="700">${esc(r.l)}</text><rect class="${cls}" x="${W-lw-w}" y="${y+5}" width="${w}" height="16" rx="4"/><text class="mut" x="${W-lw-w-6}" y="${y+17}" text-anchor="end" font-size="12" font-weight="800">${esc(fmtv(r.v))}</text></g>`}).join('')}</svg>`}
+    return `<g class="m"><title>${esc(r.l)}: ${esc(fmtv(r.v))}${r.t?' — '+esc(r.t):''}</title><text x="${W}" y="${y+17}" text-anchor="start" direction="rtl" font-size="13" font-weight="700">${esc(r.l)}</text><rect class="${cls}" x="${W-lw-w}" y="${y+5}" width="${w}" height="16" rx="4"/><text class="mut" x="${W-lw-w-6}" y="${y+17}" text-anchor="end" font-size="12" font-weight="800">${esc(fmtv(r.v))}</text></g>`}).join('')}</svg>`}
 function vbars(rows){const W=420,H=170,pb=26,pt=14,n=rows.length||1,bw=Math.min(36,(W-20)/n-8),mx=Math.max(1,...rows.map(r=>r.v));
   const sx=i=>W-10-(i+.5)*((W-20)/n);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" style="direction:ltr"><line class="grid" x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}"/>${rows.map((r,i)=>{const h=(H-pb-pt)*r.v/mx,x=sx(i)-bw/2;
