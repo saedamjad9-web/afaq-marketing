@@ -8,51 +8,60 @@ const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
 const fmt=v=>(v===''||v==null)?'—':num(v).toLocaleString('ar-EG');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id);
-const S={posts:[],comments:[],tasks:[],followers:[],agents:[],activity:[],reports:[],approvals:[],kpis:[]};
+const S={posts:[],comments:[],tasks:[],followers:[],agents:[],activity:[],reports:[],approvals:[],kpis:[],leads:[]};
+const PROG={nabd:'نبض الأداء المدرسي',itp:'جواز المعلم الدولي ITP',tas:'تهيئة المدارس للتصنيف',speakup:'Speak Up',book:'كتاب «هندسة النتائج»',other:'عام / غيره'};
+const PROGK={nabd:/نبض|nabd/i,itp:/ITP|جواز/i,tas:/تصنيف|tas/i,speakup:/speak ?up/i,book:/كتاب|book/i};
+const progOf=p=>p.program&&PROG[p.program]?p.program:(Object.keys(PROGK).find(k=>PROGK[k].test((p._id||'')+' '+(p.title||'')))||'other');
+const SRC={whatsapp:'واتساب',fb:'فيسبوك',ig:'إنستغرام',li:'لينكد إن',gbp:'جوجل',web:'موقع التسجيل',call:'اتصال',referral:'توصية',other:'غيره'};
+const LST={new:'جديد',contacted:'تم التواصل',meeting:'اجتماع / عرض',won:'تعاقد',lost:'ما زبط'};
+const dAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const pct=(a,b)=>b?((a/b*100).toFixed(a/b<.1?1:0)+'%'):'—';
+const dAr=d=>d?new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long'}):'';
+function win(){const v=($('fWin')||{}).value||'7';const to=today();const from=v==='all'?'0000-00-00':dAdd(to,-(num(v)-1));return {v,from,to}}
+function stats(from,to){
+  const pub=S.posts.filter(p=>p.status==='pub'&&p.date>=from&&p.date<=to);
+  const views=pub.reduce((a,p)=>a+num(p.views),0),clicks=pub.reduce((a,p)=>a+num(p.clicks),0);
+  const L=S.leads.filter(l=>l.date>=from&&l.date<=to);
+  const reached=L.filter(l=>['contacted','meeting','won'].includes(l.status)).length,won=L.filter(l=>l.status==='won').length;
+  return {pub,views,clicks,leads:L.length,reached,won}}
 let rpSel='manager';
 const AST={idle:'جاهز',working:'شغّال',review:'بانتظار موافقتك',blocked:'واقف',done:'خلّص'};
 const AORD=['manager','fb','ig','li','seo','content','video','community','analyst','ads','conversion','audit'];
 const ago=iso=>{const t=Date.parse(iso);if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?('قبل '+m+' د'):m<1440?('قبل '+Math.round(m/60)+' س'):new Date(t).toLocaleDateString('ar-EG')};
 let db=null, sb=null, ME={role:null,name:'',email:''};
 const ROLE_AR={owner:'مالك — صلاحية الموافقة',publisher:'موظفة النشر',viewer:'مشاهدة فقط'};
-const PUBCOL=['posts','comments','kpis','followers'];
+const PUBCOL=['posts','comments','kpis','followers','leads'];
 const canEdit=col=>ME.role==='owner'||(ME.role==='publisher'&&PUBCOL.includes(col));
 const deny=()=>toast('ما عندك صلاحية لهالخطوة');
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const pf=p=>{const x=PL[p]||[p||'—','var(--mute)'];return `<span class="pf" style="background:${x[1]}">${esc(x[0])}</span>`};
 
 function renderTop(){
-  const pub=S.posts.filter(p=>p.status==='pub');
-  const dates=pub.map(p=>p.date).filter(Boolean).sort();
-  const last=dates[dates.length-1]||today();
-  const cut=new Date(last);cut.setDate(cut.getDate()-6);const cs=cut.toISOString().slice(0,10);
-  const wk=pub.filter(p=>p.date>=cs);
-  const views=wk.reduce((a,p)=>a+num(p.views),0), clicks=wk.reduce((a,p)=>a+num(p.clicks),0);
-  const open=S.comments.filter(c=>c.status!=='posted'), tasks=S.tasks.filter(t=>!t.done);
-  $('kViews').textContent=fmt(views);$('kViewsD').textContent=wk.length?`${wk.length} منشورات حتى ${last}`:'';
-  $('kClicks').textContent=fmt(clicks);$('kClicksD').textContent=views?`${(clicks/views*100).toFixed(1)}% من المشاهدات`:'';
-  $('kComments').textContent=fmt(open.length);$('kCommentsD').textContent=S.comments.filter(c=>c.status==='approved').length?`${S.comments.filter(c=>c.status==='approved').length} موافق عليها وجاهزة`:'';
-  $('kTasks').textContent=fmt(tasks.length);$('kTasksD').textContent=tasks.filter(t=>t.prio==='high').length?`${tasks.filter(t=>t.prio==='high').length} عاجلة`:'';
+  const t=today(),w=stats(dAdd(t,-6),t),pw=stats(dAdd(t,-13),dAdd(t,-7));
+  const open=S.comments.filter(c=>c.status!=='posted'),tasks=S.tasks.filter(x=>!x.done);
   $('tcC').textContent=open.length;$('tcT').textContent=tasks.length;
-  const best=[...pub].sort((a,b)=>num(b.views)-num(a.views))[0];
-  if(best&&views){$('finding').textContent=`${fmt(views)} مشاهدة هالأسبوع، بس ${fmt(clicks)} نقرة على رابط التسجيل`;
-    $('findingSub').textContent=`الأقوى: «${best.title}» بـ ${fmt(best.views)} مشاهدة. المشاهدات موجودة، والخطوة الجاية تحويلها لتسجيلات.`}
-  const top=[...pub].sort((a,b)=>num(b.views)-num(a.views)).slice(0,8), mx=Math.max(1,...top.map(p=>num(p.views)));
-  $('bars').innerHTML=top.length?top.map(p=>`<div class="bar"><span class="t" title="${esc(p.title)}">${esc(p.title)}</span><span class="track"><span class="fill" style="width:${(num(p.views)/mx*100).toFixed(1)}%;background:${(PL[p.platform]||[,'var(--gold)'])[1]}"></span></span><span class="v">${fmt(p.views)}</span></div>`).join(''):'<div style="color:#c3cde2">لسا ما في منشورات مسجّلة.</div>';
+  const openLeads=S.leads.filter(l=>!['won','lost'].includes(l.status));$('tcL').textContent=openLeads.length;
+  const range=`${dAr(dAdd(t,-6))} – ${dAr(t)}`;
+  if(!S.leads.length){$('finding').innerHTML='طلبات التسجيل هالأسبوع: <span style="color:#ff8a8a">مش مسجّلة</span>';
+    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} نقرة ← ؟ طلب. بدون تسجيل الطلبات ما منعرف شو بيبيع — سجّلها من «🎯 الطلبات».`}
+  else{$('finding').textContent=`هالأسبوع: ${fmt(w.leads)} ${w.leads===1?'طلب تسجيل':'طلبات تسجيل'}`+` (الأسبوع الماضي ${fmt(pw.leads)})`;
+    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} نقرة ← ${fmt(w.leads)} طلب ← ${fmt(w.won)} تعاقد.`}
 }
 function renderPosts(){
   const fp=$('fPlat').value, fs=$('fStat').value;
   const rows=S.posts.filter(p=>(!fp||p.platform===fp)&&(!fs||p.status===fs)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  $('tPosts').innerHTML=rows.length?rows.map(p=>`<tr><td class="n">${esc(p.date)}</td><td>${pf(p.platform)}</td><td><b>${esc(p.title)}</b>${p.type?` <span style="color:var(--mute)">· ${esc(p.type)}</span>`:''}${p.notes?`<div style="color:var(--mute);font-size:13px">${esc(p.notes)}</div>`:''}</td><td><span class="st ${esc(p.status)}">${esc(STL[p.status]||p.status)}</span></td><td class="n">${fmt(p.views)}</td><td class="n">${fmt(p.interactions)}</td><td class="n">${fmt(p.comments)}</td><td class="n">${fmt(p.clicks)}</td><td><button class="ghost" data-edit="post" data-id="${esc(p._id)}">تعديل</button></td></tr>`).join(''):`<tr><td colspan="9"><div class="empty">ما في منشورات بهالفلتر.</div></td></tr>`;
+  $('tPosts').innerHTML=rows.length?rows.map(p=>`<tr><td class="n">${esc(p.date)}</td><td>${pf(p.platform)}</td><td><b>${esc(p.title)}</b>${p.type?` <span style="color:var(--mute)">· ${esc(p.type)}</span>`:''}${p.notes?`<div style="color:var(--mute);font-size:13px">${esc(p.notes)}</div>`:''}</td><td><span class="st ${esc(p.status)}">${esc(STL[p.status]||p.status)}</span></td><td class="n">${fmt(p.views)}</td><td class="n">${fmt(p.interactions)}</td><td class="n">${fmt(p.comments)}</td><td class="n">${fmt(p.clicks)}</td><td class="n">${p.clicks===''||p.clicks==null?'—':pct(num(p.clicks),num(p.views))}</td><td><button class="ghost" data-edit="post" data-id="${esc(p._id)}">تعديل</button></td></tr>`).join(''):`<tr><td colspan="10"><div class="empty">ما في منشورات بهالفلتر.</div></td></tr>`;
 }
 function renderComments(){
   const f=$('fCm').value;
   const list=S.comments.filter(c=>f==='open'?c.status!=='posted':(!f||c.status===f)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   $('cComments').innerHTML=list.length?list.map(c=>`<article class="cm ${c.status==='posted'?'posted':''}"><div class="row" style="justify-content:space-between"><span class="who">${esc(c.author)}</span>${pf(c.platform)}</div><div class="meta">${esc(c.date)}${c.post?' · على: '+esc(c.post):''}</div><blockquote>${esc(c.text)}</blockquote><label for="r-${esc(c._id)}">الرد المقترح</label><textarea id="r-${esc(c._id)}" data-reply="${esc(c._id)}" ${canEdit('comments')?'':'readonly'}>${esc(c.reply)}</textarea><div class="acts">${c.status==='posted'?'<span class="st pub">تم الرد</span>':c.status==='approved'?'<span class="st ready">موافق عليه</span><button data-cs="posted" data-id="'+esc(c._id)+'">تم النشر</button>':'<button class="pri" data-cs="approved" data-id="'+esc(c._id)+'">موافقة</button>'}<button data-copy="${esc(c._id)}">نسخ الرد</button><button class="ghost" data-edit="comment" data-id="${esc(c._id)}">تعديل</button></div></article>`).join(''):'<div class="empty">ما في تعليقات بانتظار الرد. 👌</div>'.replace(' 👌','');
 }
+function kpiAuto(k){const t=today(),w=stats(dAdd(t,-6),t),l=String(k.label||'');if(/نقرات/.test(l))return w.clicks;if(/طلبات التسجيل/.test(l))return S.leads.length?w.leads:null;return null}
 function renderKpis(){const el=$('tKpi');if(!el)return;const l=[...S.kpis].sort((a,b)=>num(a.order)-num(b.order));
   el.innerHTML=l.length?l.map(k=>{const has=k.actual!==''&&k.actual!=null;const ok=has&&k.target!==''&&(k.lower?num(k.actual)<=num(k.target):num(k.actual)>=num(k.target));
-  return `<tr><td data-l="المؤشر"><b>${esc(k.label)}</b>${k.note?`<div style="color:var(--mute);font-size:12px">${esc(k.note)}</div>`:''}</td><td data-l="الأساس">${esc(k.baseline||'—')}</td><td data-l="الهدف"><b>${esc(k.targetText||k.target)}</b></td><td data-l="آخر قراءة"><input data-kpi="${esc(k._id)}" value="${esc(has?k.actual:'')}" placeholder="الأحد" inputmode="decimal" ${canEdit('kpis')?'':'readonly disabled'} style="max-width:110px" aria-label="القراءة الفعلية"> ${esc(k.unit||'')}</td><td data-l="الحالة">${has?(ok?'<span class="pill done">محقق</span>':'<span class="pill review">تحت الهدف</span>'):'<span class="pill idle">بانتظار القراءة</span>'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في أهداف.</div></td></tr>'}
+  const au=kpiAuto(k);
+  return `<tr><td data-l="المؤشر"><b>${esc(k.label)}</b>${k.note?`<div style="color:var(--mute);font-size:12px">${esc(k.note)}</div>`:''}</td><td data-l="الأساس">${esc(k.baseline||'—')}</td><td data-l="الهدف"><b>${esc(k.targetText||k.target)}</b></td><td data-l="آخر قراءة"><input data-kpi="${esc(k._id)}" value="${esc(has?k.actual:'')}" placeholder="الأحد" inputmode="decimal" ${canEdit('kpis')?'':'readonly disabled'} style="max-width:110px" aria-label="القراءة الفعلية"> ${esc(k.unit||'')}${au!=null?`<div style="color:var(--goldd);font-size:12px;font-weight:800">محسوب آخر 7 أيام: ${fmt(au)}</div>`:''}${k.readAt?`<div style="color:var(--mute);font-size:11px">آخر قراءة ${esc(ago(k.readAt))}</div>`:''}</td><td data-l="الحالة">${has?(ok?'<span class="pill done">محقق</span>':'<span class="pill review">تحت الهدف</span>'):'<span class="pill idle">بانتظار القراءة</span>'}</td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">ما في أهداف.</div></td></tr>'}
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset&&el.dataset.kpi&&db){if(!canEdit('kpis')){deny();return}try{await db.collection('kpis').doc(el.dataset.kpi).update({actual:el.value.trim()===''?'':num(el.value),readAt:new Date().toISOString()});toast('انحفظت القراءة')}catch(err){toast('ما انحفظ')}}});
 function renderFollowers(){
   const rows=[...S.followers].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -68,7 +77,7 @@ function renderAgents(){
   const list=[...S.agents].sort((a,b)=>(AORD.indexOf(a._id)+99*(AORD.indexOf(a._id)<0))-(AORD.indexOf(b._id)+99*(AORD.indexOf(b._id)<0)));
   const open=S.tasks.filter(t=>!t.done);
   $('tcA').textContent=S.agents.filter(a=>a.status==='working').length;
-  $('lAgents').innerHTML=list.length?list.map(a=>{const st=AST[a.status]?a.status:'idle';const n=open.filter(t=>t.agent===a._id).length;const pr=Math.max(0,Math.min(100,num(a.progress)));
+  $('lAgents').innerHTML=list.length?list.map(a=>{const pa0=S.approvals.filter(x=>x.agent===a._id&&x.status==='pending').length;let st=AST[a.status]?a.status:'idle';if(st==='review'&&!pa0)st='idle';const n=open.filter(t=>t.agent===a._id).length;const pr=Math.max(0,Math.min(100,num(a.progress)));
     const du=Array.isArray(a.duties)?a.duties:[];const pa=S.approvals.filter(x=>x.agent===a._id&&x.status==='pending').length;
     return `<article class="ag ${a._id==='manager'?'mgr':''}" id="card-${esc(a._id)}"><div class="ah"><span class="an">${esc(a.person||a.name)}</span><span class="pill ${st}">${AST[st]}</span></div><div class="ar"><b>${esc(a.title||a.name)}</b></div>${du.length?'<ul>'+du.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>':`<div class="ar">${esc(a.role)}</div>`}${pa?`<div class="ap-p">طلبات موافقة منه: ${pa}</div>`:''}<div class="at">${a.task?('<b>الآن:</b> '+esc(a.task)):'<span style="color:var(--mute)">ما في مهمة حالياً</span>'}</div>${st==='working'||st==='review'?`<div class="bar" role="progressbar" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pr}%"></i></div>`:''}<div class="au">${n?('مهام مفتوحة: '+n+' · '):''}${esc(ago(a.updatedAt))}</div></article>`}).join(''):'<div class="empty">الفريق لسا ما انضاف.</div>';
   const fe=[...S.activity].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,80);
@@ -113,13 +122,14 @@ function renderReports(){
   loadReportText(r._id).then(t=>{rpCache[r._id]=t;if(rpSel===r._id)$('rpBody').innerHTML=md(t)}).catch(()=>{if(rpSel===r._id)$('rpBody').innerHTML='<div class="empty">ما قدرت أحمّل هالتسليم.</div>'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){rpSel=b.dataset.rp;renderReports();$('rpBody').scrollIntoView({block:'start',behavior:'smooth'})}});
-const renderAll=()=>{renderHome();renderPreview();renderAgents();renderReports();renderApprovals();renderTop();renderPosts();renderComments();renderFollowers();renderTasks()};
+const renderAll=()=>{renderLeads();renderPerf();renderHome();renderPreview();renderAgents();renderReports();renderApprovals();renderTop();renderPosts();renderComments();renderFollowers();renderTasks()};
 
 /* forms */
 const F={
  post:{col:'posts',title:'منشور',fields:[['title','العنوان','text',1],['date','التاريخ','date'],['platform','المنصة','sel',0,PL],['status','الحالة','sel',0,STL],['type','النوع (ريلز/صورة/ستوري)','text'],['views','مشاهدات','number'],['interactions','تفاعلات','number'],['comments','تعليقات','number'],['clicks','نقرات على الرابط','number'],['notes','ملاحظات','text',1]],def:()=>({date:today(),platform:'fbig',status:'idea'})},
  comment:{col:'comments',title:'تعليق',fields:[['author','صاحب التعليق','text'],['platform','المنصة','sel',0,PL],['post','على أي منشور','text',1],['text','نص التعليق','area',1],['reply','الرد المقترح','area',1],['date','التاريخ','date'],['status','الحالة','sel',0,{new:'جديد',approved:'موافق عليه',posted:'تم الرد'}]],def:()=>({date:today(),platform:'fbig',status:'new'})},
  follower:{col:'followers',title:'قراءة متابعين',fields:[['date','التاريخ','date'],['fb','فيسبوك','number'],['ig','إنستغرام','number'],['li','لينكد إن','number'],['note','ملاحظة','text',1]],def:()=>({date:today()})},
+ lead:{col:'leads',title:'طلب تسجيل',fields:[['date','التاريخ','date'],['status','الحالة','sel',0,LST],['name','الاسم','text'],['school','المدرسة','text'],['role','الصفة (مالك / مدير / معلم)','text'],['phone','رقم التواصل','text'],['program','البرنامج','sel',0,PROG],['source','من وين إجا','sel',0,SRC],['next','موعد المتابعة الجاية','date'],['owner','مين بيتابع','text'],['notes','ملاحظات (شو صار بآخر تواصل)','area',1]],def:()=>({date:today(),status:'new',source:'whatsapp',program:'nabd'})},
  task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
 };
 function openForm(kind,id){
@@ -157,6 +167,8 @@ document.addEventListener('change',async e=>{
   else if(['fPlat','fStat'].includes(el.id))renderPosts();
   else if(el.id==='fCm')renderComments();
   else if(el.id==='fTk')renderTasks();
+  else if(el.id==='fLd')renderLeads();
+  else if(el.id==='fWin'){renderHome()}
 });
 
 /* ===== office scene (top-down open-plan) ===== */
@@ -438,15 +450,41 @@ function storyHtml(){
   o+=pend.length?`<p class="ask">في <b>${cnt(pend.length,'شغلة وحدة','شغلتين','شغلات','شغلة')}</b> بدها موافقتك: ${list(pend,4)}. تحت بتلاقيهم، كل واحد بزر موافق ومش موافق.</p>`:`<p class="ask">ما في إشي مستني قرارك هلأ. 👌</p>`;
   o+=`<h3>٥. بعد ما توافق</h3><p>الفريق بيكمّل الشغل، والمدقق بيراجعه، وبعدين بيروح لموظفة النشر. هي الوحيدة اللي بتنزّل على الصفحات. وما في إشي بينزل على أي صفحة أو موقع — صفحات آفاق، وموقع د. أنور وصفحاته، وأي صفحة ثانية — إلا بموافقتك على نفس المنشور.</p>`;
   return o}
-function renderHome(){if(!$('hmPend'))return;if($('story'))$('story').innerHTML=storyHtml();
+function leadRow(l){const late=l.next&&l.next<today()&&!['won','lost'].includes(l.status);
+  return `<tr class="${late?'late':''}"><td class="n" data-l="التاريخ">${esc(l.date)}</td><td data-l="الاسم"><b>${esc(l.name||'—')}</b>${l.school?`<div>${esc(l.school)}${l.role?' · '+esc(l.role):''}</div>`:''}${l.notes?`<div style="color:var(--mute);font-size:13px">${esc(l.notes)}</div>`:''}</td><td data-l="البرنامج">${esc(PROG[l.program]||l.program||'—')}</td><td data-l="المصدر">${esc(SRC[l.source]||l.source||'—')}</td><td data-l="الحالة"><span class="ldst ${esc(l.status)}">${esc(LST[l.status]||l.status)}</span></td><td data-l="المتابعة" class="n">${esc(l.next||'—')}${late?' ⚠️':''}${l.owner?`<div style="direction:rtl;color:var(--mute);font-size:12px">${esc(l.owner)}</div>`:''}</td><td><button class="ghost" data-edit="lead" data-id="${esc(l._id)}">تعديل</button></td></tr>`}
+function renderLeads(){if(!$('tLeads'))return;const f=$('fLd').value;
+  const list=S.leads.filter(l=>f==='open'?!['won','lost'].includes(l.status):(!f||l.status===f)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('tLeads').innerHTML=list.length?list.map(leadRow).join(''):`<tr><td colspan="7"><div class="empty">${S.leads.length?'ما في طلبات بهالفلتر.':'لسا ما انسجّل ولا طلب. أول ما مدرسة أو معلم يتواصل (واتساب، تعليق، تلفون) اكبس «+ طلب تسجيل».'}</div></td></tr>`}
+function renderPerf(){if(!$('tProg'))return;const pub=S.posts.filter(p=>p.status==='pub');const R={};
+  pub.forEach(p=>{const k=progOf(p);const r=R[k]=R[k]||{n:0,v:0,c:0,l:0,w:0};r.n++;r.v+=num(p.views);r.c+=num(p.clicks)});
+  S.leads.forEach(l=>{const k=PROG[l.program]?l.program:'other';const r=R[k]=R[k]||{n:0,v:0,c:0,l:0,w:0};r.l++;if(l.status==='won')r.w++});
+  const ks=Object.keys(R).sort((a,b)=>(R[b].l-R[a].l)||(R[b].c-R[a].c)||(R[b].v-R[a].v));
+  $('tProg').innerHTML=ks.length?ks.map(k=>{const r=R[k];return `<tr><td data-l="البرنامج"><b>${esc(PROG[k])}</b></td><td class="n" data-l="منشورات">${fmt(r.n)}</td><td class="n" data-l="مشاهدات">${fmt(r.v)}</td><td class="n" data-l="نقرات">${fmt(r.c)}</td><td class="n" data-l="نسبة النقر">${pct(r.c,r.v)}</td><td class="n" data-l="طلبات">${S.leads.length?fmt(r.l):'<span style="color:#c23">مش مسجّل</span>'}</td><td class="n" data-l="تعاقد">${S.leads.length?fmt(r.w):'—'}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty">لسا ما في منشورات منشورة.</div></td></tr>'}
+function renderHome(){if(!$('hmPend'))return;
+  const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;
+  $('hmRange').textContent=W.v==='all'?'من أول منشور لليوم':`من ${dAr(W.from)} لـ ${dAr(W.to)}`;
+  const box=(n,l,sub,cls)=>`<div class="fs ${cls||''}"><b>${n}</b><span>${l}</span><i>${sub||''}</i></div>`;
+  $('hmFunnel').innerHTML=box(fmt(st.views),'مشاهدات',`${st.pub.length} منشور`)+box(fmt(st.clicks),'نقرات على الرابط',pct(st.clicks,st.views)+' من المشاهدات')
+   +(noL?box('مش مسجّل','طلبات تسجيل','<a href="#leads">سجّل الطلبات</a>','miss')+box('—','تواصلنا معهم','')+box('—','تعاقد',''):box(fmt(st.leads),'طلبات تسجيل',st.clicks?pct(st.leads,st.clicks)+' من النقرات':'','key')+box(fmt(st.reached),'تواصلنا معهم',pct(st.reached,st.leads))+box(fmt(st.won),'تعاقد',pct(st.won,st.leads)));
+  const pAt=S.posts.map(p=>p._at).filter(Boolean).sort().pop(),fAt=[...S.followers].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  const old=iso=>iso&&(Date.now()-Date.parse(iso))>7*864e5;
+  const fd=fAt&&fAt.date?fAt.date+'T00:00:00':null;
+  $('hmFresh').innerHTML=`آخر تحديث لأرقام المنشورات: <span class="${old(pAt)?'old':''}">${pAt?esc(ago(pAt)):'—'}${old(pAt)?' — قديمة، لازم تتحدّث':''}</span> · آخر قراءة متابعين: <span class="${!fd||old(fd)?'old':''}">${fd?esc(fAt.date):'ما في'}${fAt&&(fAt.fb===''||fAt.fb==null)?' (فيسبوك وإنستغرام مش مسجّلين)':''}</span>`;
   const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
-  const flow=S.approvals.filter(x=>x.status!=='pending').sort((a,b)=>(a.publish==='done')-(b.publish==='done')||String(b.decidedAt).localeCompare(String(a.decidedAt)));
-  $('hmP').textContent=pend.length;$('hmF').textContent=flow.filter(x=>x.status==='approved'&&x.publish!=='done').length;$('hmD').textContent=flow.filter(x=>x.publish==='done'||x.status==='rejected').length;$('tcH').textContent=pend.length;
-  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<div class="empty">ما في إشي بانتظارك هلأ. 👌</div>';
-  $('hmFlow').innerHTML=flow.length?flow.map(homeRow).join(''):'<div class="empty">لسا ما وافقت على إشي.</div>';
-  const wk=S.agents.filter(a=>a.status==='working').length;
-  const T=[['#team','🏢 المكتب والفريق',`مين شغّال وعلى شو، وسجل النشاط لحظة بلحظة`,wk?wk+' شغّال':''],['#preview','👁️ المعاينة','شكل كل منشور على فيسبوك وإنستغرام ولينكد إن قبل النشر',$('tcP')?$('tcP').textContent:''],['#reports','📄 التسليمات','الخطط والتقارير الكاملة لكل موظف، ورسالة المطوّر وسياسة الخصوصية',$('tcR')?$('tcR').textContent:''],['#approvals','✅ كل الموافقات','السجل الكامل: الجديد والمنفّذ والمرفوض',S.approvals.length],['#followers','📈 المتابعين والأهداف','أهداف الأسبوع وقراءة كل أحد',''],['#posts','📰 المنشورات','المنشور وأرقامه (مشاهدات، تفاعل، نقرات)',S.posts.length],['#comments','💬 التعليقات','تعليقات بانتظار رد، مع الرد المقترح',S.comments.filter(c=>c.status!=='posted').length],['#tasks','📋 المهام','المهام المفتوحة ومين مسؤول عنها',S.tasks.filter(t=>!t.done).length]];
-  $('hmMap').innerHTML=T.map(([h,t,d,n])=>`<a class="tile" href="${h}"><span class="ti">${t}${n!==''&&n!=null?`<span class="n">${esc(n)}</span>`:''}</span><span class="ds">${d}</span></a>`).join('');
+  $('tcH').textContent=pend.length;
+  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي بانتظار قرارك.</p>';
+  const po={high:0,mid:1,low:2};
+  const mine=S.tasks.filter(t=>!t.done&&/سائد/.test(t.owner||'')).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
+  $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في مهام عليك.</p>';
+  const nm=agentNames(),cut=Date.now()-48*36e5;
+  const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
+  $('tcW').textContent=pend.length+stuck.length;
+  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}ي</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>المسؤول: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span><span>وافقت ${esc(ago(x.decidedAt))}</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي عالق. 👌</p>';
+  const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
+  const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
+  const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];
+  const card=(p,cls,h,lesson)=>p?`<div class="c ${cls}"><h4>${h}</h4><b>${esc(p.title)}</b> ${pf(p.platform)}<div>${fmt(p.views)} مشاهدة ← <b>${fmt(p.clicks)} نقرة</b> (${pct(num(p.clicks),num(p.views))})</div><div class="hint">${lesson}</div></div>`:'';
+  $('hmBW').innerHTML=best?`<div class="bw">${card(best,'g','👍 الأحسن','أعلى نقرات بهالفترة. اعملوا منشور ثاني بنفس الأسلوب ولنفس البرنامج.')}${card(worst,'r','👎 الأضعف',num(worst&&worst.clicks)===0?'مشاهدات بدون ولا نقرة: الرابط مش ظاهر أو الجمهور مش مشتري. حط الرابط بكومنت مثبّت وبالبايو.':'نسبة نقر قليلة مقارنة بالمشاهدات.')}</div>`:'<p class="hint">ما في منشورات بأرقام نقرات بهالفترة.</p>';
 }
 async function openDetails(id,rej){const x=S.approvals.find(a=>a._id===id);if(!x)return;const a=S.agents.find(g=>g._id===x.agent)||{};const v=VERD[x.audit];
   const p=x.status==='pending';const pv=(x.where==='#preview'||x.ref==='content')&&Array.isArray(PV)?PV:[];
@@ -469,14 +507,17 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(
   if(e.target.closest('#drw [data-apd]'))setTimeout(()=>{if($('drw').open)$('drw').close()},400)});
 
 /* tabs on hash */
-const views=['home','team','approvals','preview','reports','posts','comments','followers','tasks'];
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'home';
-  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
+const views=['home','team','approvals','preview','reports','perf','posts','leads','comments','followers','tasks'];
+const GROUP={work:['approvals','tasks'],perf:['perf','posts','followers'],approvals:['approvals','tasks'],tasks:['approvals','tasks'],posts:['perf','posts','followers'],followers:['perf','posts','followers']};
+const TABOF={approvals:'work',tasks:'work',posts:'perf',followers:'perf'};
+function route(){const h=location.hash.slice(1);const v=GROUP[h]||views.includes(h)?h:'home';const show=GROUP[v]||[v];
+  views.forEach(x=>{$('v-'+x).classList.toggle('on',show.includes(x))});const tv=TABOF[v]||v;
+  if(v==='tasks'||v==='followers'){const el=$('v-'+v);setTimeout(()=>el.scrollIntoView({block:'start'}),50)}
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current'));
-  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+tv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',route);route();
 document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(b){const n=$('tabs').classList.toggle('open');b.setAttribute('aria-expanded',n);b.textContent=n?'أقل ▴':'المزيد ▾'}});
-function openMoreIfNeeded(){const h=location.hash.slice(1);if(['approvals','reports','posts','comments','followers','tasks'].includes(h)){$('tabs').classList.add('open');$('moreT').setAttribute('aria-expanded','true');$('moreT').textContent='أقل ▴'}}
+function openMoreIfNeeded(){const h=location.hash.slice(1);if(['preview','reports','team'].includes(h)){$('tabs').classList.add('open');$('moreT').setAttribute('aria-expanded','true');$('moreT').textContent='أقل ▴'}}
 addEventListener('hashchange',openMoreIfNeeded);openMoreIfNeeded();
 renderAll();
 
@@ -590,12 +631,12 @@ async function enter(session){
 function startData(){
   const timer=setTimeout(()=>{$('status').textContent='البيانات ما وصلت لسا — جرّب بعد شوي.'},10000);
   const got=new Set();
-  for(const col of ['posts','comments','tasks','followers','agents','activity','reports','approvals','kpis']){
+  for(const col of ['posts','comments','tasks','followers','agents','activity','reports','approvals','kpis','leads']){
     db.collection(col).onSnapshot(snap=>{
       S[col]=snap.docs.map(d=>Object.assign({_id:d.id},d.data()));
-      if(!snap.metadata.fromCache){got.add(col);if(got.size>=9){clearTimeout(timer);$('status').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}}
-      if(col==='posts'||col==='comments'||col==='tasks')renderTop();
-      ({posts:renderPosts,comments:renderComments,tasks:()=>{renderTasks();renderAgents();renderHome()},followers:renderFollowers,agents:()=>{renderAgents();renderReports();renderOffice();renderHome()},activity:renderAgents,reports:renderReports,approvals:()=>{S._apLoaded=true;renderApprovals();renderAgents();renderHome()},kpis:renderKpis})[col]();
+      if(!snap.metadata.fromCache){got.add(col);if(got.size>=10){clearTimeout(timer);$('status').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}}
+      if(['posts','comments','tasks','leads'].includes(col))renderTop();if(col==='posts'||col==='leads'){renderPerf();renderKpis();renderHome()}
+      ({leads:renderLeads,posts:renderPosts,comments:renderComments,tasks:()=>{renderTasks();renderAgents();renderHome()},followers:()=>{renderFollowers();renderHome()},agents:()=>{renderAgents();renderReports();renderOffice();renderHome()},activity:renderAgents,reports:renderReports,approvals:()=>{S._apLoaded=true;renderApprovals();renderAgents();renderHome()},kpis:renderKpis})[col]();
     },err=>{clearTimeout(timer);$('status').textContent='صار خطأ بتحميل البيانات ('+(err&&err.code||'')+').'});
   }
 }

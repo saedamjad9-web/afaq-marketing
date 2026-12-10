@@ -171,19 +171,19 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <nav class="tabs" id="tabs">
-  <a href="#home">📖 القصة <span class="c" id="tcH">0</span></a>
-  <a href="#team">👥 الفريق <span class="c" id="tcA">0</span></a>
-  <a href="#preview">👁️ شكل المنشورات <span class="c" id="tcP">0</span></a>
+  <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
+  <a href="#work">📋 شغل مفتوح <span class="c" id="tcW">0</span></a>
+  <a href="#perf">📈 الأداء</a>
+  <a href="#leads">🎯 الطلبات <span class="c" id="tcL">0</span></a>
+  <a href="#comments">💬 التعليقات <span class="c" id="tcC">0</span></a>
   <button type="button" class="more-t" id="moreT" aria-expanded="false">المزيد ▾</button>
   <span class="xt" id="xTabs">
-  <a href="#approvals">كل الموافقات</a>
-  <a href="#reports">التقارير الكاملة <span class="c" id="tcR">0</span></a>
-  <a href="#posts">المنشورات</a>
-  <a href="#comments">التعليقات <span class="c" id="tcC">0</span></a>
-  <a href="#followers">المتابعين والأهداف</a>
-  <a href="#tasks">المهام <span class="c" id="tcT">0</span></a>
+  <a href="#preview">👁️ المعاينات <span class="c" id="tcP" hidden>0</span></a>
+  <a href="#reports">📄 التسليمات والأرشيف<span id="tcR" hidden></span></a>
+  <a href="#team">👥 الفريق<span id="tcA" hidden></span></a>
   </span>
   <a href="#home" class="bell" id="bell" style="display:none">🔔 <span class="c" id="bellN">0</span></a>
+  <span id="tcT" hidden></span>
 </nav>
 <style>
 nav.tabs .more-t{flex:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--mute);font-weight:800;padding:0 14px;min-height:44px;cursor:pointer}
@@ -310,32 +310,51 @@ dialog#drw{width:min(860px,96vw);max-height:92vh}
 #drw .acts{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);padding-top:8px}
 #drw .pvimgs{display:flex;gap:8px;overflow-x:auto}#drw .pvimgs img{height:260px;border-radius:8px;border:1px solid var(--line)}
 @media(max-width:600px){.hr{grid-template-columns:auto minmax(0,1fr)}.hr .a{grid-column:1/-1;justify-content:stretch}.hr .a button{flex:1}.hm-k b{font-size:26px}}
+.fun{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.fun .fs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;position:relative}
+.fun .fs b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.fun .fs span{color:var(--mute);font-weight:800;font-size:14px}
+.fun .fs i{display:block;font-style:normal;font-size:12px;color:var(--goldd);font-weight:800;margin-top:2px;min-height:1.4em}
+.fun .fs.miss{border-color:#c23;background:light-dark(#fff3f3,#2a1414)}.fun .fs.miss b{color:#c23;font-size:18px;padding:8px 0}
+.fun .fs.key{border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.fresh{color:var(--mute);font-size:13px;margin-bottom:10px}.fresh .old{color:#c23;font-weight:800}
+.hint{color:var(--mute);font-size:13px}
+.hr.stuck{border-color:#c23;box-shadow:inset 4px 0 0 #c23}
+.bw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bw .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.8}
+.bw .c.g{border-color:#2f9e5c}.bw .c.r{border-color:#c23}
+.bw .c h4{margin:0 0 4px;font-size:15px}
+.np-sm{margin-top:22px}
+tr.late td{background:light-dark(#fff6e0,#2a2010)}
+.ldst{font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.ldst.new{background:#e3ecff;color:#1d4ed8}.ldst.contacted{background:#fff3d6;color:#8a5a00}.ldst.meeting{background:#f1e6ff;color:#6b2fb0}.ldst.won{background:#dcf5e6;color:#11643a}.ldst.lost{background:#eceff3;color:#5a6478}
+@media(max-width:700px){.fun{grid-template-columns:repeat(2,minmax(0,1fr))}.fun .fs:first-child{grid-column:1/-1}.bw{grid-template-columns:1fr}}
 </style>
 <section class="band view" id="v-home">
-  <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p>هاي القصة لحد اليوم، باختصار.</p></div></div>
-  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» — بينزل على فيسبوك وإنستغرام خلال ثواني.</span></div>
-  <div class="story" id="story"><p>عم نجهّز القصة…</p></div>
-  <div class="hm-h" id="home-p"><h3>🔔 قراراتك</h3><span style="color:var(--mute);font-size:13px">«التفاصيل» بتفرجيك الشغل كامل قبل ما تقرر</span></div>
+  <div class="vh"><div><h2 id="hmHi">أهلاً 👋</h2><p id="hmRange">الأرقام المهمة، وشو مستنيك.</p></div>
+    <div class="row"><select id="fWin" aria-label="الفترة"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option><option value="all">من البداية</option></select><button class="pri" data-new="lead">+ طلب تسجيل</button></div></div>
+  <div class="fun" id="hmFunnel"></div>
+  <div class="fresh" id="hmFresh"></div>
+  <div class="hm-h" id="home-p"><h3>🔔 بانتظارك</h3></div>
   <div id="hmPend"></div>
-  <details class="more"><summary>تفاصيل أكثر: وين وصل كل إشي وافقت عليه</summary>
-  <div class="hm-top"><a class="hm-k p" href="#home-p"><b id="hmP">0</b><span>بانتظار قرارك</span></a><a class="hm-k f" href="#home-f"><b id="hmF">0</b><span>وافقت وعم يتنفّذ</span></a><a class="hm-k d" href="#home-f"><b id="hmD">0</b><span>انتشر / خلص</span></a></div>
-  <div class="hm-h" id="home-f"><h3>📦 بعد موافقتك: وين وصل</h3></div>
-  <div id="hmFlow"></div>
-  <div class="hm-h"><h3>🗺️ وين بلاقي كل إشي</h3></div>
-  <div class="map" id="hmMap"></div>
-  </details>
+  <div class="hm-h"><h3>✅ شو تعمل هالأسبوع</h3><a href="#work" class="ghost">كل المهام</a></div>
+  <div id="hmDo"></div>
+  <div class="hm-h"><h3>⏳ عالق</h3><span class="hint">موافق عليه وما انتشر من أكثر من 48 ساعة</span></div>
+  <div id="hmStuck"></div>
+  <div class="hm-h"><h3>📊 الأحسن والأضعف (حسب النقرات)</h3><a href="#perf" class="ghost">كل الأداء</a></div>
+  <div id="hmBW"></div>
+  <div class="np-bar np-sm" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» أو ابعته لموظفة النشر.</span></div>
 </section>
 <dialog id="drw" aria-labelledby="drwT"><div class="db" id="drwB"></div></dialog>
 
 <section class="band view" id="v-approvals">
-  <div class="vh"><div><h2>الموافقات</h2><p>ما في إشي بينزل على أي صفحة أو موقع قبل موافقة سائد على نفس المنشور. سائد بيوافق أو بيرفض. بعد الموافقة الطلب بينتقل لطابور النشر، وموظفة النشر هي الوحيدة اللي بتنزّل أو بتعدّل على الصفحات.</p></div></div>
-  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» — بينزل على فيسبوك وإنستغرام خلال ثواني.</span></div>
+  <div class="vh"><div><h2>شغل مفتوح: الموافقات والنشر</h2><p>ما في إشي بينزل على أي صفحة أو موقع قبل موافقة سائد على نفس المنشور. سائد بيوافق أو بيرفض. بعد الموافقة الطلب بينتقل لطابور النشر، وموظفة النشر هي الوحيدة اللي بتنزّل أو بتعدّل على الصفحات.</p></div></div>
+  <div class="np-bar" data-npo><button type="button" class="pri" data-npopen>➕ منشور جديد</button><span>اكتب البوست، ارفع صورة أو فيديو، واكبس «⚡ انشر فوراً» أو ابعته لموظفة النشر.</span></div>
   <div id="lAp"></div>
 </section>
 
 <section class="band view" id="v-team">
-  <div class="vh"><div><h2>فريق التسويق</h2><p>الوكلاء بيجهّزوا وبيدققوا، سائد بيوافق، وموظفة النشر بس هي اللي بتنشر وبتعدّل.</p></div></div>
-  <div class="officeWrap"><div class="office" id="office" role="img" aria-label="مكتب فريق التسويق: الموظفين على مكاتبهم وحالتهم"></div></div>
+  <div class="vh"><div><h2>فريق التسويق</h2><p>مين مسؤول عن شو. الحالة «بانتظار موافقتك» بتطلع بس إذا في طلب معلّق فعلاً.</p></div></div>
   <h2 style="font-size:20px;margin:0 0 8px">الموظفين ومهامهم</h2>
   <div class="agrid" id="lAgents"></div>
   <h2 style="font-size:20px;margin:0 0 8px">سجل النشاط المباشر</h2>
@@ -393,12 +412,16 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
   <article class="md" id="rpBody"><div class="empty">اختر تسليم.</div></article>
 </section>
 
+<section class="band view" id="v-perf">
+  <div class="vh"><div><h2>الأداء حسب البرنامج</h2><p>من أول منشور لليوم. «طلبات» و«تعاقد» من جدول الطلبات.</p></div></div>
+  <div class="scroll" style="margin-bottom:22px"><table class="stack"><thead><tr><th>البرنامج</th><th class="n">منشورات</th><th class="n">مشاهدات</th><th class="n">نقرات</th><th class="n">نسبة النقر</th><th class="n">طلبات</th><th class="n">تعاقد</th></tr></thead><tbody id="tProg"></tbody></table></div>
+</section>
 <section class="band view" id="v-posts">
   <div class="vh"><div><h2>المنشورات وأداؤها</h2><p>من الفكرة للنشر، مع أرقام كل منصة.</p></div>
     <div class="row"><select id="fPlat" aria-label="فلترة حسب المنصة"><option value="">كل المنصات</option><option value="fb">فيسبوك</option><option value="ig">إنستغرام</option><option value="li">لينكد إن</option><option value="fbig">فيسبوك + إنستغرام</option><option value="gbp">جوجل</option></select>
     <select id="fStat" aria-label="فلترة حسب الحالة"><option value="">كل الحالات</option><option value="idea">فكرة</option><option value="ready">جاهز للنشر</option><option value="pub">منشور</option></select>
     <button class="pri" data-new="post">+ منشور</button></div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المنصة</th><th>المنشور</th><th>الحالة</th><th class="n">مشاهدات</th><th class="n">تفاعلات</th><th class="n">تعليقات</th><th class="n">نقرات</th><th></th></tr></thead><tbody id="tPosts"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المنصة</th><th>المنشور</th><th>الحالة</th><th class="n">مشاهدات</th><th class="n">تفاعلات</th><th class="n">تعليقات</th><th class="n">نقرات</th><th class="n">نسبة النقر</th><th></th></tr></thead><tbody id="tPosts"></tbody></table></div>
 </section>
 
 <style>
@@ -410,6 +433,11 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
 .cm .acts{display:flex;gap:6px;flex-wrap:wrap}
 .cm.posted{opacity:.72}
 </style>
+<section class="band view" id="v-leads">
+  <div class="vh"><div><h2>طلبات التسجيل والمتابعة</h2><p>كل مدرسة أو معلم تواصل معنا (واتساب، تعليق، رسالة، تلفون، موقع التسجيل). سائد وموظفة النشر بيقدروا يضيفوا ويعدّلوا. البيع بيصير هون، مش بالمشاهدات.</p></div>
+    <div class="row"><select id="fLd" aria-label="فلترة الطلبات"><option value="open">المفتوحة</option><option value="">الكل</option><option value="won">تعاقد</option><option value="lost">ما زبط</option></select><button class="pri" data-new="lead">+ طلب تسجيل</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>الاسم والمدرسة</th><th>البرنامج</th><th>المصدر</th><th>الحالة</th><th>المتابعة الجاية</th><th></th></tr></thead><tbody id="tLeads"></tbody></table></div>
+</section>
 <section class="band view" id="v-comments">
   <div class="vh"><div><h2>طابور التعليقات</h2><p>عدّل الرد المقترح ووافق عليه، وبس ينزل علّمه «تم الرد».</p></div>
     <div class="row"><select id="fCm" aria-label="فلترة التعليقات"><option value="open">بانتظار الرد</option><option value="">الكل</option><option value="posted">تم الرد</option></select><button class="pri" data-new="comment">+ تعليق</button></div></div>
@@ -478,7 +506,7 @@ dialog h3{margin:0;font-size:22px}
 </form></dialog>
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="sbdb.js?v=3"></script>
-<script src="app.js?v=10"></script>
+<script src="sbdb.js?v=4"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

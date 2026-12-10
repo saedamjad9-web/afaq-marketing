@@ -56,7 +56,7 @@
       L.timer = setTimeout(function () {
         L.timer = null;
         var docs = [];
-        L.rows.forEach(function (r, id) { docs.push({ id: id, data: function () { return clone(r.data); } }); });
+        L.rows.forEach(function (r, id) { docs.push({ id: id, data: function () { var d = clone(r.data) || {}; if (r.at) d._at = r.at; return d; } }); });
         var snap = { docs: docs, size: docs.length, empty: docs.length === 0, metadata: { fromCache: false, hasPendingWrites: false } };
         L.subs.forEach(function (s) { try { s.cb(snap); } catch (e) { console.error(e); } });
       }, 16);
@@ -66,7 +66,7 @@
       var L = live[col]; if (!L || !row || row.id == null) return;
       var cur = L.rows.get(row.id);
       if (cur && cur.version > (row.version || 0)) return;   // stale event
-      L.rows.set(row.id, { data: row.data || {}, version: row.version || 0 });
+      L.rows.set(row.id, { data: row.data || {}, version: row.version || 0, at: row.updated_at || new Date().toISOString() });
       if (L.loading) L.touched.add(row.id);
       emit(col);
     }
@@ -83,7 +83,7 @@
       try {
         var seen = new Map(), from = 0;
         for (;;) {
-          var res = await sb.from(TABLE).select('id,data,version').eq('collection', col).order('id').range(from, from + PAGE - 1);
+          var res = await sb.from(TABLE).select('id,data,version,updated_at').eq('collection', col).order('id').range(from, from + PAGE - 1);
           if (res.error) throw res.error;
           (res.data || []).forEach(function (r) { seen.set(r.id, r); });
           if (!res.data || res.data.length < PAGE) break;
@@ -91,7 +91,7 @@
         }
         seen.forEach(function (r, id) {
           var cur = L.rows.get(id);
-          if (!cur || !L.touched.has(id) || cur.version <= r.version) L.rows.set(id, { data: r.data || {}, version: r.version || 0 });
+          if (!cur || !L.touched.has(id) || cur.version <= r.version) L.rows.set(id, { data: r.data || {}, version: r.version || 0, at: r.updated_at });
         });
         Array.from(L.rows.keys()).forEach(function (id) { if (!seen.has(id) && !L.touched.has(id)) L.rows.delete(id); });
         L.ready = true;
@@ -148,7 +148,8 @@
         id: id,
         set: async function (data) {
           if (!data || typeof data !== 'object' || Array.isArray(data)) throw wrap({ code: '22023', message: 'data must be an object' });
-          var r = await sb.from(TABLE).upsert({ collection: col, id: id, data: data }, { onConflict: 'collection,id' }).select('id,data,version');
+          if (data._at !== undefined) { data = Object.assign({}, data); delete data._at; }
+          var r = await sb.from(TABLE).upsert({ collection: col, id: id, data: data }, { onConflict: 'collection,id' }).select('id,data,version,updated_at');
           if (r.error) throw wrap(r.error);
           if (!r.data || !r.data.length) throw wrap({ code: '42501', message: 'permission denied' });
           apply(col, r.data[0]);
