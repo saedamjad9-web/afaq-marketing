@@ -368,6 +368,8 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
 .hr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .hr-tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.hr-tiles b{display:block;font-size:28px}.hr-tiles span{color:var(--mute);font-weight:800;font-size:13px}.hr-tiles .bad b{color:#c23}
 .hr-h{font-size:17px;margin:16px 0 8px}
+.sec{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px;font-weight:700;display:block;color:var(--ink);text-decoration:none}.sec.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 8%,transparent)}.sec.bad{border-color:#c23;background:color-mix(in srgb,#c23 10%,transparent);color:#c23}.sec.stale{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.secp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--card)}.secp h4{margin:0 0 4px;font-size:15px}.secp .m{color:var(--mute);font-size:13px}.secp ul{margin:6px 0 0;padding-inline-start:18px}.secp li.i{color:#c23;font-weight:800}.secp li.w{color:var(--warn)}
 @media(max-width:700px){.hr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band view" id="v-home">
@@ -375,6 +377,7 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
     <div class="row"><select id="fWin" aria-label="الفترة"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوم</option><option value="all">من البداية</option></select><button class="pri" data-new="lead">+ طلب تسجيل</button></div></div>
   <div class="fun" id="hmFunnel"></div>
   <div class="fresh" id="hmFresh"></div>
+  <a class="sec" id="hmSec" href="#hr" hidden></a>
   <div class="hm-h" id="home-p"><h3>🔔 بانتظارك</h3></div>
   <div id="hmPend"></div>
   <div class="hm-h"><h3>✅ شو تعمل هالأسبوع</h3><a href="#work" class="ghost">كل المهام</a></div>
@@ -458,6 +461,8 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
 <section class="band view" id="v-hr">
   <div class="vh"><div><h2>📑 تقرير المتابعة — <span id="hrName"></span></h2></div></div>
   <div class="hr-tiles" id="hrTiles"></div>
+  <h3 class="hr-h">🛡️ الحماية — فحص كل ساعة</h3>
+  <div id="secBox"></div>
   <h3 class="hr-h">مين متأخر</h3>
   <div id="hmStuck"></div>
   <h3 class="hr-h">كل شخص</h3>
@@ -563,6 +568,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
