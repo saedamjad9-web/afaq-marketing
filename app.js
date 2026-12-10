@@ -30,7 +30,7 @@ const AORD=['manager','fb','ig','li','seo','content','video','community','analys
 const ago=iso=>{const t=Date.parse(iso);if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?('قبل '+m+' د'):m<1440?('قبل '+Math.round(m/60)+' س'):new Date(t).toLocaleDateString('ar-EG')};
 let db=null, sb=null, ME={role:null,name:'',email:''};
 const ROLE_AR={owner:'مالك — صلاحية الموافقة',publisher:'موظفة النشر',viewer:'مشاهدة فقط'};
-const PUBCOL=['posts','comments','kpis','followers','leads'];
+const PUBCOL=['posts','comments','kpis','followers','leads','tasks'];
 const canEdit=col=>ME.role==='owner'||(ME.role==='publisher'&&PUBCOL.includes(col));
 const deny=()=>toast('ما عندك صلاحية لهالخطوة');
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
@@ -70,7 +70,7 @@ function renderFollowers(){
 function renderTasks(){
   const f=$('fTk').value, po={high:0,mid:1,low:2};
   const list=S.tasks.filter(t=>f==='open'?!t.done:f==='done'?t.done:true).sort((a,b)=>(a.done-b.done)||((po[a.prio]??1)-(po[b.prio]??1)));
-  $('lTasks').innerHTML=list.length?list.map(t=>`<div class="tk ${t.done?'done':''}"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${t.done?'checked':''} ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${[t.agent&&('الوكيل: '+esc((S.agents.find(x=>x._id===t.agent)||{}).name||t.agent)),t.owner&&('المسؤول: '+esc(t.owner)),t.due&&('الموعد: '+esc(t.due)),t.notes&&esc(t.notes)].filter(Boolean).join(' · ')}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<div class="empty">ما في مهام هون.</div>';
+  $('lTasks').innerHTML=list.length?list.map(t=>`<div class="tk ${t.done?'done':''}"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${t.done?'checked':''} ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${t.kind==='request'?'<span class="st idea" style="margin-inline-end:6px">📝 طلب سائد</span>':''}${t.due&&!t.done&&t.due<today()?'<span class="st" style="color:#c23;margin-inline-end:6px">متأخر</span>':''}${esc(t.title)}</div><div class="tm">${[t.agent&&('الوكيل: '+esc((S.agents.find(x=>x._id===t.agent)||{}).name||t.agent)),t.owner&&('المسؤول: '+esc(t.owner)),t.due&&('الموعد: '+esc(t.due)),t.notes&&esc(t.notes)].filter(Boolean).join(' · ')}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<div class="empty">ما في مهام هون.</div>';
 }
 function renderAgents(){
   const nm={owner:'سائد',publisher:'موظفة النشر'};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' ('+(a.title||a.name)+')':a.name));
@@ -130,7 +130,7 @@ const F={
  comment:{col:'comments',title:'تعليق',fields:[['author','صاحب التعليق','text'],['platform','المنصة','sel',0,PL],['post','على أي منشور','text',1],['text','نص التعليق','area',1],['reply','الرد المقترح','area',1],['date','التاريخ','date'],['status','الحالة','sel',0,{new:'جديد',approved:'موافق عليه',posted:'تم الرد'}]],def:()=>({date:today(),platform:'fbig',status:'new'})},
  follower:{col:'followers',title:'قراءة متابعين',fields:[['date','التاريخ','date'],['fb','فيسبوك','number'],['ig','إنستغرام','number'],['li','لينكد إن','number'],['note','ملاحظة','text',1]],def:()=>({date:today()})},
  lead:{col:'leads',title:'طلب تسجيل',fields:[['date','التاريخ','date'],['status','الحالة','sel',0,LST],['name','الاسم','text'],['school','المدرسة','text'],['role','الصفة (مالك / مدير / معلم)','text'],['phone','رقم التواصل','text'],['program','البرنامج','sel',0,PROG],['source','من وين إجا','sel',0,SRC],['next','موعد المتابعة الجاية','date'],['owner','مين بيتابع','text'],['notes','ملاحظات (شو صار بآخر تواصل)','area',1]],def:()=>({date:today(),status:'new',source:'whatsapp',program:'nabd'})},
- task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
+ task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',publisher:'موظفة النشر',dev:'المطوّر',hr:'متابعة التأخير (HR)',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
 };
 function openForm(kind,id){
   const cfg=F[kind], cur=id?S[cfg.col].find(x=>x._id===id):cfg.def();
@@ -460,6 +460,32 @@ function renderPerf(){if(!$('tProg'))return;const pub=S.posts.filter(p=>p.status
   S.leads.forEach(l=>{const k=PROG[l.program]?l.program:'other';const r=R[k]=R[k]||{n:0,v:0,c:0,l:0,w:0};r.l++;if(l.status==='won')r.w++});
   const ks=Object.keys(R).sort((a,b)=>(R[b].l-R[a].l)||(R[b].c-R[a].c)||(R[b].v-R[a].v));
   $('tProg').innerHTML=ks.length?ks.map(k=>{const r=R[k];return `<tr><td data-l="البرنامج"><b>${esc(PROG[k])}</b></td><td class="n" data-l="منشورات">${fmt(r.n)}</td><td class="n" data-l="مشاهدات">${fmt(r.v)}</td><td class="n" data-l="نقرات">${fmt(r.c)}</td><td class="n" data-l="نسبة النقر">${pct(r.c,r.v)}</td><td class="n" data-l="طلبات">${S.leads.length?fmt(r.l):'<span style="color:#c23">مش مسجّل</span>'}</td><td class="n" data-l="تعاقد">${S.leads.length?fmt(r.w):'—'}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty">لسا ما في منشورات منشورة.</div></td></tr>'}
+
+const HRID='hr';
+function people(){const L=[['publisher','موظفة النشر'],['dev','المطوّر']];[...S.agents].filter(a=>a._id!==HRID).forEach(a=>L.push([a._id,(a.person||a.name)+(a.title?' — '+a.title:'')]));return L}
+function fillWho(){const el=$('rqWho');if(!el||el.dataset.n==String(S.agents.length))return;el.innerHTML=people().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');el.dataset.n=String(S.agents.length);if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2)}
+const daysSince=iso=>Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5));
+const dTxt=d=>d<=1?'يوم':d===2?'يومين':d+' أيام';
+function personOf(t){if(t.agent==='publisher'||/موظفة النشر/.test(t.owner||''))return 'موظفة النشر';if(t.agent==='dev'||/^المطوّر/.test(t.owner||''))return 'المطوّر';const a=S.agents.find(x=>x._id===t.agent);if(a)return a.person||a.name;return (t.owner||'—').split(/[ (]/)[0]}
+function hrPanel(stuck){const t0=today(),G={};
+  const add=(who,item)=>{(G[who]=G[who]||[]).push(item)};
+  S.tasks.filter(t=>!t.done&&t.due&&t.due<t0&&!/^\s*سائد/.test(t.owner||'')).forEach(t=>add(personOf(t),{txt:t.title,late:daysSince(t.due+'T00:00:00'),k:'مهمة'}));
+  stuck.forEach(x=>add(x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent,{txt:x.title,late:daysSince(x.decidedAt),k:'موافقة'}));
+  const open=S.tasks.filter(t=>!t.done&&t.kind==='request');
+  const ks=Object.keys(G).sort((a,b)=>G[b].length-G[a].length);
+  const hr=S.agents.find(a=>a._id===HRID);if($('hrName'))$('hrName').textContent=hr?'— '+(hr.person||hr.name):'';
+  if(!ks.length)return `<p class="hint">ما حدا متأخر.${open.length?' في '+open.length+' طلبات مفتوحة بمواعيدها.':''}</p>`;
+  return ks.map(w=>{const L=G[w].sort((a,b)=>b.late-a.late);
+    const msg=`مرحبا ${w}، تذكير من متابعة آفاق:\n`+L.map(i=>`• ${i.txt} (متأخر ${dTxt(i.late)})`).join('\n')+`\nشو الموعد الجديد؟ وإذا في إشي معطّلك احكيلنا.`;
+    return `<div class="hrp late"><div class="hh"><b>${esc(w)}</b><button class="ghost" data-hrmsg="${esc(encodeURIComponent(msg))}">📋 نسخ رسالة تذكير</button></div><ul>${L.slice(0,5).map(i=>`<li>${esc(i.txt)} <span>· متأخر ${dTxt(i.late)}</span></li>`).join('')}${L.length>5?`<li class="hint">و${L.length-5} غيرهم</li>`:''}</ul></div>`}).join('')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hrmsg]');if(!b)return;try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.hrmsg));toast('انسخت الرسالة — الصقها بالواتساب')}catch(_){toast('النسخ مش مسموح هون')}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='rqForm')return;e.preventDefault();
+  if(ME.role!=='owner'){deny();return}
+  const txt=$('rqText').value.trim(),who=$('rqWho').value,due=$('rqDue').value||dAdd(today(),2),msg=$('rqMsg');if(!txt)return;
+  const lab=(people().find(p=>p[0]===who)||[who,who])[1];
+  try{await db.collection('tasks').doc('rq-'+Date.now().toString(36)).set({title:txt,owner:lab,agent:who,due,prio:$('rqUrg').checked?'high':'mid',done:false,kind:'request',from:'سائد',createdAt:new Date().toISOString()});
+    $('rqText').value='';$('rqUrg').checked=false;$('rqDue').value=dAdd(today(),2);msg.textContent='✅ انبعت لـ '+lab+' — موعده '+due+'. إذا تأخر بيطلع تحت بمتابعة التأخير.';toast('انبعت الطلب ✓')}
+  catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')}});
 function renderHome(){if(!$('hmPend'))return;
   const W=win(),st=stats(W.from,W.to),noL=!S.leads.length;
   $('hmRange').textContent=W.v==='all'?'من أول منشور لليوم':`من ${dAr(W.from)} لـ ${dAr(W.to)}`;
@@ -479,7 +505,7 @@ function renderHome(){if(!$('hmPend'))return;
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
   $('tcW').textContent=pend.length+stuck.length;
-  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">⏳</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>عند: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b> · ${(d=>d<=1?'من يوم':d===2?'من يومين':'من '+d+' أيام')(Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5))}</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي.</p>';
+  $('hmStuck').innerHTML=hrPanel(stuck);fillWho();
   const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
   const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
   const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];

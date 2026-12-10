@@ -328,6 +328,14 @@ dialog#drw{width:min(860px,96vw);max-height:92vh}
 .bw .c.g{border-color:#2f9e5c}.bw .c.r{border-color:#c23}
 .bw .c h4{margin:0 0 4px;font-size:15px}
 .np-sm{margin-top:22px}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.rq textarea{min-height:56px}
+.rq-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rq-row select{flex:1;min-width:180px}
+.rq-d,.rq-u{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);font-weight:700}.rq-u input{width:20px;height:20px;min-height:0}
+.hrp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;gap:6px}
+.hrp.late{border-color:#c23;box-shadow:inset 4px 0 0 #c23}
+.hrp .hh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.hrp .hh b{font-size:16px}
+.hrp ul{margin:0;padding-inline-start:18px;line-height:1.8}.hrp li span{color:#c23;font-weight:800;font-size:13px}
 tr.late td{background:light-dark(#fff6e0,#2a2010)}
 .ldst{font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap}
 .ldst.new{background:#e3ecff;color:#1d4ed8}.ldst.contacted{background:#fff3d6;color:#8a5a00}.ldst.meeting{background:#f1e6ff;color:#6b2fb0}.ldst.won{background:#dcf5e6;color:#11643a}.ldst.lost{background:#eceff3;color:#5a6478}
@@ -351,7 +359,13 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
   <div id="hmPend"></div>
   <div class="hm-h"><h3>✅ شو تعمل هالأسبوع</h3><a href="#work" class="ghost">كل المهام</a></div>
   <div id="hmDo"></div>
-  <div class="hm-h"><h3>⏳ عالق</h3><span class="hint">وافقت عليه وما انعمل لسا</span></div>
+  <div class="hm-h"><h3>📝 اطلب من الفريق</h3></div>
+  <form class="rq" id="rqForm" data-npo>
+    <textarea id="rqText" rows="2" required placeholder="شو بدك ينعمل؟ (مثلاً: غيّري بايو إنستغرام اليوم)"></textarea>
+    <div class="rq-row"><select id="rqWho" aria-label="لمين"></select><label class="rq-d">لإمتى <input type="date" id="rqDue"></label><label class="rq-u"><input type="checkbox" id="rqUrg"> عاجل</label><button class="pri" type="submit">أرسل الطلب</button></div>
+    <div class="hint" id="rqMsg" role="status"></div>
+  </form>
+  <div class="hm-h"><h3>👩‍💼 متابعة التأخير <span class="hint" id="hrName"></span></h3><span class="hint">مين متأخر وعلى شو</span></div>
   <div id="hmStuck"></div>
   <div class="hm-h"><h3>📊 الأحسن والأضعف (حسب النقرات)</h3><a href="#perf" class="ghost">كل الأداء</a></div>
   <div id="hmBW"></div>
@@ -518,6 +532,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
