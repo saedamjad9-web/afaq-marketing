@@ -1,7 +1,7 @@
 /* مركز تسويق آفاق — standalone build (Supabase). Generated from the artifact source;
    data access goes through js/sbdb.js, login through Supabase Auth (magic link). */
 (function(){
-const PL={fb:['فيسبوك','var(--fb)'],ig:['إنستغرام','var(--ig)'],li:['لينكد إن','var(--li)'],fbig:['فيسبوك + إنستغرام','var(--gold)'],anwar:['فيسبوك د. أنور','#6b5ba8']};
+const PL={fb:['فيسبوك','var(--fb)'],ig:['إنستغرام','var(--ig)'],li:['لينكد إن','var(--li)'],fbig:['فيسبوك + إنستغرام','var(--gold)'],gbp:['جوجل','#1a73e8'],anwar:['فيسبوك د. أنور','#6b5ba8']};
 const STL={idea:'فكرة',ready:'جاهز للنشر',pub:'منشور'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
