@@ -43,9 +43,9 @@ function renderTop(){
   const openLeads=S.leads.filter(l=>!['won','lost'].includes(l.status));$('tcL').textContent=openLeads.length;
   const range=`${dAr(dAdd(t,-6))} – ${dAr(t)}`;
   if(!S.leads.length){$('finding').innerHTML='طلبات التسجيل هالأسبوع: <span style="color:#ff8a8a">مش مسجّلة</span>';
-    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ؟ طلب. بدون تسجيل الطلبات ما منعرف شو بيبيع — سجّلها من «🎯 الطلبات».`}
+    $('findingSub').textContent=`${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ؟ طلب`}
   else{$('finding').textContent=`هالأسبوع: ${fmt(w.leads)} ${w.leads===1?'طلب تسجيل':'طلبات تسجيل'}`+` (الأسبوع الماضي ${fmt(pw.leads)})`;
-    $('findingSub').textContent=`${range}: ${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ${fmt(w.leads)} طلب ← ${fmt(w.won)} تعاقد.`}
+    $('findingSub').textContent=`${fmt(w.views)} مشاهدة ← ${fmt(w.clicks)} ${w.clicks>2&&w.clicks<11?'نقرات':'نقرة'} ← ${fmt(w.leads)} طلب ← ${fmt(w.won)} تعاقد.`}
 }
 function renderPosts(){
   const fp=$('fPlat').value, fs=$('fStat').value;
@@ -469,22 +469,22 @@ function renderHome(){if(!$('hmPend'))return;
   const pAt=S.posts.map(p=>p._at).filter(Boolean).sort().pop(),fAt=[...S.followers].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   const old=iso=>iso&&(Date.now()-Date.parse(iso))>7*864e5;
   const fd=fAt&&fAt.date?fAt.date+'T00:00:00':null;
-  $('hmFresh').innerHTML=`آخر تحديث لأرقام المنشورات: <span class="${old(pAt)?'old':''}">${pAt?esc(ago(pAt)):'—'}${old(pAt)?' — قديمة، لازم تتحدّث':''}</span> · آخر قراءة متابعين: <span class="${!fd||old(fd)?'old':''}">${fd?esc(fAt.date):'ما في'}${fAt&&(fAt.fb===''||fAt.fb==null)?' (فيسبوك وإنستغرام مش مسجّلين)':''}</span>`;
+  $('hmFresh').innerHTML=`الأرقام: <span class="${old(pAt)?'old':''}">${pAt?esc(ago(pAt)):'—'}${old(pAt)?' (قديمة)':''}</span> · المتابعين: <span class="${!fd||old(fd)?'old':''}">${fd?esc(fAt.date):'ما في'}</span>`;
   const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   $('tcH').textContent=pend.length;
-  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي بانتظار قرارك.</p>';
+  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي.</p>';
   const po={high:0,mid:1,low:2};
   const mine=S.tasks.filter(t=>!t.done&&/^\s*سائد/.test(t.owner||'')&&(!t.due||t.due<=dAdd(today(),14))).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
-  $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في مهام عليك.</p>';
+  $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في إشي.</p>';
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
   $('tcW').textContent=pend.length+stuck.length;
-  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>المسؤول: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span><span>عالق من ${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)} أيام (وافقت ${esc(ago(x.decidedAt))})</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي عالق. 👌</p>';
+  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}</span><div><div class="t">${esc(x.title)}</div><div class="m"><span><b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي.</p>';
   const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
   const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
   const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];
   const card=(p,cls,h,lesson)=>p?`<div class="c ${cls}"><h4>${h}</h4><b>${esc(p.title)}</b> ${pf(p.platform)}<div>${fmt(p.views)} مشاهدة ← <b>${fmt(p.clicks)} نقرة</b> (${pct(num(p.clicks),num(p.views))})</div><div class="hint">${lesson}</div></div>`:'';
-  $('hmBW').innerHTML=best?`<div class="bw">${card(best,'g','👍 الأحسن','أعلى نقرات بهالفترة. اعملوا منشور ثاني بنفس الأسلوب ولنفس البرنامج.')}${card(worst,'r','👎 الأضعف',num(worst&&worst.clicks)===0?'مشاهدات بدون ولا نقرة: الرابط مش ظاهر أو الجمهور مش مشتري. حط الرابط بكومنت مثبّت وبالبايو.':'نسبة نقر قليلة مقارنة بالمشاهدات.')}</div>`:'<p class="hint">ما في منشورات بأرقام نقرات بهالفترة.</p>';
+  $('hmBW').innerHTML=best?`<div class="bw">${card(best,'g','👍 الأحسن','كرّروا نفس الأسلوب.')}${card(worst,'r','👎 الأضعف',num(worst&&worst.clicks)===0?'بدون نقرات: حطوا الرابط بكومنت مثبّت.':'نقرات قليلة.')}</div>`:'<p class="hint">ما في منشورات بأرقام نقرات بهالفترة.</p>';
 }
 async function openDetails(id,rej){const x=S.approvals.find(a=>a._id===id);if(!x)return;const a=S.agents.find(g=>g._id===x.agent)||{};const v=VERD[x.audit];
   const p=x.status==='pending';const pv=(x.where==='#preview'||x.ref==='content')&&Array.isArray(PV)?PV:[];
@@ -506,6 +506,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(
   if(e.target.closest('[data-drwclose]')){$('drw').close();return}
   if(e.target.closest('#drw [data-apd]'))setTimeout(()=>{if($('drw').open)$('drw').close()},400)});
 
+document.addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select'))return;const c=e.target.closest('.ap .sm,.pubq .sm,.ap .who,.tk .tm,.ag .at,#tLeads td div,#tPosts td div,#tKpi td div');if(c)c.classList.toggle('open')});
 /* tabs on hash */
 const views=['home','team','approvals','preview','reports','perf','posts','leads','comments','followers','tasks'];
 const GROUP={work:['approvals','tasks'],perf:['perf','posts','followers'],approvals:['approvals','tasks'],tasks:['approvals','tasks'],posts:['perf','posts','followers'],followers:['perf','posts','followers']};
