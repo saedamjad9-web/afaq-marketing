@@ -130,7 +130,7 @@ const F={
  comment:{col:'comments',title:'تعليق',fields:[['author','صاحب التعليق','text'],['platform','المنصة','sel',0,PL],['post','على أي منشور','text',1],['text','نص التعليق','area',1],['reply','الرد المقترح','area',1],['date','التاريخ','date'],['status','الحالة','sel',0,{new:'جديد',approved:'موافق عليه',posted:'تم الرد'}]],def:()=>({date:today(),platform:'fbig',status:'new'})},
  follower:{col:'followers',title:'قراءة متابعين',fields:[['date','التاريخ','date'],['fb','فيسبوك','number'],['ig','إنستغرام','number'],['li','لينكد إن','number'],['note','ملاحظة','text',1]],def:()=>({date:today()})},
  lead:{col:'leads',title:'طلب تسجيل',fields:[['date','التاريخ','date'],['status','الحالة','sel',0,LST],['name','الاسم','text'],['school','المدرسة','text'],['role','الصفة (مالك / مدير / معلم)','text'],['phone','رقم التواصل','text'],['program','البرنامج','sel',0,PROG],['source','من وين إجا','sel',0,SRC],['next','موعد المتابعة الجاية','date'],['owner','مين بيتابع','text'],['notes','ملاحظات (شو صار بآخر تواصل)','area',1]],def:()=>({date:today(),status:'new',source:'whatsapp',program:'nabd'})},
- task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',publisher:'موظفة النشر',dev:'المطوّر',hr:'متابعة التأخير (HR)',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
+ task:{col:'tasks',title:'مهمة',fields:[['title','المهمة','text',1],['owner','المسؤول','text'],['agent','الوكيل','sel',0,{'':'—',claude:'Claude (نشر وتنفيذ)',dev:'المطوّر',hr:'متابعة التأخير (HR)',manager:'مدير التسويق',content:'كاتب المحتوى',video:'منتج الفيديو',community:'مدير المجتمع',analyst:'محلل الأداء',seo:'جوجل والبحث',ads:'الإعلانات',conversion:'التسجيل والتحويل',fb:'أخصائي فيسبوك',ig:'أخصائية إنستغرام',li:'أخصائي لينكد إن',audit:'المدقق'}],['due','الموعد','date'],['prio','الأولوية','sel',0,{high:'عاجل',mid:'عادي',low:'لاحقاً'}],['notes','ملاحظات','area',1]],def:()=>({prio:'mid',done:false})}
 };
 function openForm(kind,id){
   const cfg=F[kind], cur=id?S[cfg.col].find(x=>x._id===id):cfg.def();
@@ -330,7 +330,7 @@ function apCard(x,nm){const p=x.status==='pending';
   <div class="who">من: ${esc(nm[x.agent]||x.agent)}${x.createdAt?' · '+esc(ago(x.createdAt)):''}${x.ref?` · <a href="#reports" data-rpgo="${esc(x.ref)}">التفاصيل بالتسليمات</a>`:''}</div>
   <div class="sm${x.kind==='owner-post'?' pre':''}">${esc(x.summary)}</div>${x.kind==='owner-post'?upBlock(x):''}${x.audit?`<div class="who" style="background:${x.audit==='ok'||x.audit==='fixed'?'#e7f6ee':x.audit==='fix'?'#fff6e0':'#fde8e8'};border-radius:8px;padding:6px 10px;color:#1b2438"><b>🔎 نزار (المدقق): ${x.audit==='ok'?'جاهز للموافقة':x.audit==='fixed'?'انعدّل حسب ملاحظاته — جاهز لقرارك':x.audit==='fix'?'بحاجة تعديل قبل الموافقة':'لا يُوافق عليه الآن'}</b>${x.auditNote?' — '+esc(x.auditNote):''}</div>`:''}${x.onApprove?`<div class="who"><b>إذا وافقت:</b> ${esc(x.onApprove)}</div>`:''}
   ${p?`<textarea data-apnote="${esc(x._id)}" placeholder="ملاحظة أو تعديل (اختياري)" aria-label="ملاحظة"></textarea><div class="acts"><button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-apd="rejected" data-id="${esc(x._id)}">✗ مش موافق</button></div>`
-  :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ نفّذتها موظفة النشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 بانتظار موظفة النشر</b>${x.stage==='publishing'?(Date.now()-Date.parse(x.instantStarted||x.createdAt)>5*6e4?'<div style="color:#a61b1b;font-weight:800">⚠️ النشر الفوري ما خلص. افتحي صفحة فيسبوك وإنستغرام وتأكدي إذا انتشر قبل ما تنشريه.</div>':'<div style="color:#8a5a00;font-weight:800">⏳ عم ينشر تلقائياً هلأ — استني.</div>'):''}${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
+  :`<div class="who">${x.note?'ملاحظتك: '+esc(x.note)+' · ':''}${x.decidedAt?esc(ago(x.decidedAt)):''}</div>${x.status==='approved'?tl(x):(x.status==='rejected'&&x.stageNote?`<div class="who"><b>شو صار بعد الرفض:</b> ${esc(x.stageNote)}</div>${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`:'')}${x.status==='approved'?(x.publish==='done'?`<div class="who" style="color:#11643a;font-weight:800">✓ انتشر ${x.publishedAt?esc(ago(x.publishedAt)):''}${x.link&&/^https:\/\//.test(x.link)?` · <a href="${esc(x.link)}" target="_blank" rel="noopener">الرابط</a>`:''}</div>`:`<div class="pubq" style="display:block"><b>📤 جاهز — احكي لـ Claude «انشر» أو «نفّذ»</b>${x.stage==='publishing'?(Date.now()-Date.parse(x.instantStarted||x.createdAt)>5*6e4?'<div style="color:#a61b1b;font-weight:800">⚠️ النشر الفوري ما خلص. تأكد من فيسبوك وإنستغرام قبل ما تعيد.</div>':'<div style="color:#8a5a00;font-weight:800">⏳ عم ينشر تلقائياً هلأ — استنى.</div>'):''}${x.publishSteps?`<div class="sm" style="margin:6px 0;font-size:14px">${esc(x.publishSteps)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><input data-plink="${esc(x._id)}" placeholder="رابط المنشور بعد النشر (اختياري)" aria-label="رابط المنشور"><button class="ok" data-pub="${esc(x._id)}">تم النشر / التعديل</button></div></div>`):''}`}</article>`}
 function tl(x){const st=x.publish==='done'?3:x.stage==='ready'?2:1;const L=['وافقت','الفريق شغّال','جاهز للنشر','انتشر'];
   return `<div class="tl" role="list">${L.map((l,i)=>`<span role="listitem" class="${i<=st?'on':''}${i===st&&st<3?' cur':''}">${l}</span>`).join('')}</div>${x.stageNote?`<div class="who"><b>شو صار:</b> ${esc(x.stageNote)}</div>`:''}${x.where?`<div class="who"><a href="${esc(x.where)}" ${x.whereRp?`data-rpgo="${esc(x.whereRp)}"`:''}>👈 شوف النتيجة</a></div>`:''}`}
 function agentNames(){const nm={};S.agents.forEach(a=>nm[a._id]=(a.person?a.person+' — ':'')+(a.title||a.name));return nm}
@@ -405,7 +405,7 @@ function renderPreview(){
   $('lPv').innerHTML=PV.length?PV.map(p=>{p.captions=p.captions||{};const pl=p.platforms||[];let m='';
     if(p.format==='story'||p.format==='reel'){m+=phone(p);const strip=(p.images||[]).find(i=>/strip/i.test(i));if(strip)m+=`<img class="strip" src="${esc(pvSrc(strip))}" alt="ستوري بورد">`}
     if(p.format!=='story'){if(pl.includes('fb')&&p.format!=='reel')m+=mockFB(p);if(pl.includes('ig')&&p.format!=='reel')m+=mockIG(p);if(pl.includes('li'))m+=mockLI(p);if(p.format==='reel'){if(p.captions.fb)m+=`<div class="mk fb"><span class="tag" style="background:#1877f2">نص الريل — فيسبوك</span><div class="cap open">${capHtml(p.captions.fb)}</div>${cpy(p,'fb')}</div>`;if(p.captions.ig)m+=`<div class="mk ig"><span class="tag" style="background:#d62976">نص الريل — إنستغرام</span><div class="cap open">${capHtml(p.captions.ig)}</div>${cpy(p,'ig')}</div>`}}
-    return `<article class="pv"><div class="ph"><span class="pt">${esc(p.title||p.id)}</span><span class="pd">${esc(p.date||'')} · ${pl.map(x=>PLN[x]||x).join(' + ')}</span></div>${(p.pending&&p.pending.length)?`<div class="pend"><b>ناقص قبل النشر:</b> ${p.pending.map(esc).join(' · ')}</div>`:''}${p.notes?`<div class="notes"><b>لموظفة النشر:</b> ${esc(p.notes)}</div>`:''}<div class="mocks">${m}</div></article>`}).join(''):'<div class="empty">لسا ما في معاينات.</div>';
+    return `<article class="pv"><div class="ph"><span class="pt">${esc(p.title||p.id)}</span><span class="pd">${esc(p.date||'')} · ${pl.map(x=>PLN[x]||x).join(' + ')}</span></div>${(p.pending&&p.pending.length)?`<div class="pend"><b>ناقص قبل النشر:</b> ${p.pending.map(esc).join(' · ')}</div>`:''}${p.notes?`<div class="notes"><b>ملاحظة النشر:</b> ${esc(p.notes)}</div>`:''}<div class="mocks">${m}</div></article>`}).join(''):'<div class="empty">لسا ما في معاينات.</div>';
 }
 document.addEventListener('click',async e=>{const m=e.target.closest('[data-more]');if(m){const c=m.previousElementSibling;c.classList.toggle('open');m.textContent=c.classList.contains('open')?'أقل':'المزيد';return}
   const c=e.target.closest('[data-cpy]');if(c&&PV){const [id,k]=c.dataset.cpy.split('|');const p=PV.find(x=>x.id===id);const t=k==='first'?p.firstComment:(p.captions||{})[k];try{await navigator.clipboard.writeText(t||'');toast('انسخ النص')}catch(err){toast('النسخ مش مسموح هون')}}});
@@ -418,7 +418,7 @@ function initials(a){return (a&&a.person?a.person[0]:'؟')}
 function homeRow(x){const a=S.agents.find(g=>g._id===x.agent)||{};const p=x.status==='pending';const v=VERD[x.audit];
   const st=x.publish==='done'?3:x.stage==='ready'?2:1;
   return `<div class="hr ${p?'pend':''}"><span class="dot" style="background:${SHIRT[x.agent]||'#556'}" aria-hidden="true">${esc(initials(a))}</span>
-   <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc(x.kind==='owner-post'?'سائد (منشور كتبته)':(a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار موظفة النشر':'⚙️ الفريق شغّال'}</span>`:''}</div>
+   <div><div class="t">${esc(x.title)}</div><div class="m"><span>${esc(x.kind==='owner-post'?'سائد (منشور كتبته)':(a.person||'')+(a.title?' — '+a.title:''))}</span>${v&&p?`<span class="vchip ${v[0]}">${v[1]}</span>`:''}${!p?`<span>${x.status==='rejected'?'❌ رفضته':x.publish==='done'?'✅ انتشر':x.stage==='ready'?'📤 جاهز، بانتظار «انشر» منك':'⚙️ الفريق شغّال'}</span>`:''}</div>
    ${!p&&x.status==='approved'?`<div class="mini">${[0,1,2,3].map(i=>`<i class="${i<st?'on':i===st&&st<3?'cur':i===3&&st===3?'on':''}"></i>`).join('')}</div>`:''}</div>
    <div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button>${p?`<button class="ok" data-apd="approved" data-id="${esc(x._id)}">✓ موافق</button><button class="no" data-det="${esc(x._id)}" data-rej="1">✗ مش موافق</button>`:''}</div></div>`}
 
@@ -462,22 +462,22 @@ function renderPerf(){if(!$('tProg'))return;renderCharts();const pub=S.posts.fil
   $('tProg').innerHTML=ks.length?ks.map(k=>{const r=R[k];return `<tr><td data-l="البرنامج"><b>${esc(PROG[k])}</b></td><td class="n" data-l="منشورات">${fmt(r.n)}</td><td class="n" data-l="مشاهدات">${fmt(r.v)}</td><td class="n" data-l="نقرات">${fmt(r.c)}</td><td class="n" data-l="نسبة النقر">${pct(r.c,r.v)}</td><td class="n" data-l="طلبات">${S.leads.length?fmt(r.l):'<span style="color:#c23">مش مسجّل</span>'}</td><td class="n" data-l="تعاقد">${S.leads.length?fmt(r.w):'—'}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty">لسا ما في منشورات منشورة.</div></td></tr>'}
 
 const HRID='hr';
-function people(){const L=[['publisher','موظفة النشر'],['dev','المطوّر']];[...S.agents].filter(a=>a._id!==HRID).forEach(a=>L.push([a._id,(a.person||a.name)+(a.title?' — '+a.title:'')]));return L}
+function people(){const L=[['claude','Claude (نشر وتنفيذ)'],['dev','المطوّر']];[...S.agents].filter(a=>a._id!==HRID).forEach(a=>L.push([a._id,(a.person||a.name)+(a.title?' — '+a.title:'')]));return L}
 function fillWho(){const el=$('rqWho');if(!el||(el.dataset.n==String(S.agents.length)&&el.options.length))return;el.innerHTML=people().map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');el.dataset.n=String(S.agents.length);if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2)}
 const daysSince=iso=>Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5));
 const dTxt=d=>d<=1?'يوم':d===2?'يومين':d+' أيام';
-function personOf(t){if(t.agent==='publisher'||/موظفة النشر/.test(t.owner||''))return 'موظفة النشر';if(t.agent==='dev'||/^المطوّر/.test(t.owner||''))return 'المطوّر';const a=S.agents.find(x=>x._id===t.agent);if(a)return a.person||a.name;return (t.owner||'—').split(/[ (]/)[0]}
+function personOf(t){if(t.agent==='claude'||t.agent==='publisher'||/موظفة النشر|^Claude/.test(t.owner||''))return 'Claude';if(t.agent==='dev'||/^المطوّر/.test(t.owner||''))return 'المطوّر';const a=S.agents.find(x=>x._id===t.agent);if(a)return a.person||a.name;return (t.owner||'—').split(/[ (]/)[0]}
 function hrPanel(stuck){const t0=today(),G={};
   const add=(who,item)=>{(G[who]=G[who]||[]).push(item)};
   S.tasks.filter(t=>!t.done&&t.due&&t.due<t0&&!/^\s*سائد/.test(t.owner||'')).forEach(t=>add(personOf(t),{txt:t.title,late:daysSince(t.due+'T00:00:00'),k:'مهمة'}));
-  stuck.forEach(x=>add(x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent,{txt:x.title,late:daysSince(x.decidedAt),k:'موافقة'}));
+  stuck.forEach(x=>add(x.stage==='ready'||x.kind==='owner-post'?'بانتظار «انشر» منك':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent,{txt:x.title,late:daysSince(x.decidedAt),k:'موافقة'}));
   const open=S.tasks.filter(t=>!t.done&&t.kind==='request');
   const ks=Object.keys(G).sort((a,b)=>G[b].length-G[a].length);
   const hr=S.agents.find(a=>a._id===HRID);if($('hrName'))$('hrName').textContent=hr?(hr.person||hr.name):'منى';
   if(!ks.length)return `<p class="hint">ما حدا متأخر.${open.length?' في '+open.length+' طلبات مفتوحة بمواعيدها.':''}</p>`;
   return ks.map(w=>{const L=G[w].sort((a,b)=>b.late-a.late);
     const msg=`مرحبا ${w}، تذكير من متابعة آفاق:\n`+L.map(i=>`• ${i.txt} (متأخر ${dTxt(i.late)})`).join('\n')+`\nشو الموعد الجديد؟ وإذا في إشي معطّلك احكيلنا.`;
-    return `<div class="hrp late"><div class="hh"><b>${esc(w)}</b><button class="ghost" data-hrmsg="${esc(encodeURIComponent(msg))}">📋 نسخ رسالة تذكير</button></div><ul>${L.slice(0,5).map(i=>`<li>${esc(i.txt)} <span>· متأخر ${dTxt(i.late)}</span></li>`).join('')}${L.length>5?`<li class="hint">و${L.length-5} غيرهم</li>`:''}</ul></div>`}).join('')}
+    return `<div class="hrp late"><div class="hh"><b>${esc(w)}</b>${/^بانتظار|^Claude/.test(w)?'<span class="hint">احكيلي «انشر» أو «نفّذ»</span>':`<button class="ghost" data-hrmsg="${esc(encodeURIComponent(msg))}">📋 نسخ رسالة تذكير</button>`}</div><ul>${L.slice(0,5).map(i=>`<li>${esc(i.txt)} <span>· متأخر ${dTxt(i.late)}</span></li>`).join('')}${L.length>5?`<li class="hint">و${L.length-5} غيرهم</li>`:''}</ul></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-hrmsg]');if(!b)return;try{await navigator.clipboard.writeText(decodeURIComponent(b.dataset.hrmsg));toast('انسخت الرسالة — الصقها بالواتساب')}catch(_){toast('النسخ مش مسموح هون')}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-rqopen]')){if(ME.role!=='owner'){deny();return}fillWho();$('rqMsg').textContent='';if(!$('rqDue').value)$('rqDue').value=dAdd(today(),2);$('rqDlg').showModal();setTimeout(()=>$('rqText').focus(),50)}else if(e.target.closest('#rqCancel'))$('rqDlg').close()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='rqForm')return;e.preventDefault();
@@ -493,7 +493,7 @@ function renderHR(stuck){if(!$('tHR'))return;const t0=today();
   S.tasks.filter(t=>!/^\s*سائد/.test(t.owner||'')&&(t.owner||t.agent)).forEach(t=>{const r=g(personOf(t));
     if(t.done){r.done++;if(t.due&&t.doneAt){r.meas++;if(t.doneAt.slice(0,10)<=t.due)r.ontime++}}
     else{r.open++;if(t.due&&t.due<t0){r.late++;r.oldest=Math.max(r.oldest,daysSince(t.due+'T00:00:00'))}}});
-  stuck.forEach(x=>{const w=x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent;const r=g(w);r.open++;r.late++;r.oldest=Math.max(r.oldest,daysSince(x.decidedAt))});
+  stuck.forEach(x=>{const w=x.stage==='ready'||x.kind==='owner-post'?'بانتظار «انشر» منك':(S.agents.find(a=>a._id===x.agent)||{}).person||x.agent;const r=g(w);r.open++;r.late++;r.oldest=Math.max(r.oldest,daysSince(x.decidedAt))});
   const ks=Object.keys(P).sort((a,b)=>P[b].late-P[a].late||P[b].open-P[a].open);
   const tot=ks.reduce((a,k)=>(a.open+=P[k].open,a.late+=P[k].late,a.done+=P[k].done,a.ontime+=P[k].ontime,a.meas+=P[k].meas,a),{open:0,late:0,done:0,ontime:0,meas:0});
   const lateP=ks.filter(k=>P[k].late).length;
@@ -536,7 +536,8 @@ function renderHome(){if(!$('hmPend'))return;
   $('hmFresh').innerHTML=`الأرقام: <span class="${old(pAt)?'old':''}">${pAt?esc(ago(pAt)):'—'}${old(pAt)?' (قديمة)':''}</span> · المتابعين: <span class="${!fd||old(fd)?'old':''}">${fd?esc(fAt.date):'ما في'}</span>`;
   const pend=S.approvals.filter(x=>x.status==='pending').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   $('tcH').textContent=pend.length;
-  $('hmPend').innerHTML=pend.length?pend.map(homeRow).join(''):'<p class="hint">ما في إشي.</p>';
+  const readyAp=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.stage==='ready');
+  $('hmPend').innerHTML=(pend.length||readyAp.length)?pend.map(homeRow).join('')+readyAp.map(homeRow).join(''):'<p class="hint">ما في إشي.</p>';
   const po={high:0,mid:1,low:2};
   const mine=S.tasks.filter(t=>!t.done&&/^\s*سائد/.test(t.owner||'')&&(!t.due||t.due<=dAdd(today(),14))).sort((a,b)=>(po[a.prio]??1)-(po[b.prio]??1)).slice(0,3);
   $('hmDo').innerHTML=mine.length?mine.map(t=>`<div class="tk"><input type="checkbox" aria-label="منجزة" data-tk="${esc(t._id)}" ${canEdit('tasks')?'':'disabled'}><div><div class="tt">${t.prio==='high'?'<span class="st ready" style="margin-inline-end:6px">عاجل</span>':''}${esc(t.title)}</div><div class="tm">${esc(t.notes||'')}${t.due?' · الموعد: '+esc(t.due):''}</div></div><button class="ghost" data-edit="task" data-id="${esc(t._id)}">تعديل</button></div>`).join(''):'<p class="hint">ما في إشي.</p>';
@@ -611,16 +612,16 @@ let NPREADY=null;
 async function pingPublish(){const el=$('npSt');el.className='np-st wait';el.textContent='عم نفحص النشر الفوري…';
   try{const {data,error}=await sb.functions.invoke('publish-now',{body:{ping:true}});let r=data;if(error){try{r=await error.context.json()}catch(_){r=null}}
     NPREADY=!!(r&&r.ready);
-    if(NPREADY){el.className='np-st ok';el.textContent='⚡ النشر الفوري شغّال: فيسبوك'+(r.ig?' وإنستغرام':'')+' بينزلوا خلال ثواني (الفيديو لحد دقيقتين). لينكدإن وجوجل بتنشرهم موظفة النشر.'}
-    else{el.className='np-st no';el.textContent='⚠️ النشر الفوري مش مفعّل لسا ('+((r&&(r.why||r.error))||'ما قدرنا نفحص')+'). إذا كبست «انشر فوراً» المنشور بيروح لموظفة النشر.'}}
-  catch(e){NPREADY=false;el.className='np-st no';el.textContent='⚠️ ما قدرنا نفحص النشر الفوري. المنشور رح يروح لموظفة النشر.'}}
+    if(NPREADY){el.className='np-st ok';el.textContent='⚡ النشر الفوري شغّال: فيسبوك'+(r.ig?' وإنستغرام':'')+' بينزلوا خلال ثواني (الفيديو لحد دقيقتين). لينكدإن وجوجل: احفظه واحكي لـ Claude «انشر».'}
+    else{el.className='np-st no';el.textContent='⚠️ النشر الفوري مش مفعّل لسا ('+((r&&(r.why||r.error))||'ما قدرنا نفحص')+'). إذا كبست «انشر فوراً» المنشور بينحفظ بالطابور.'}}
+  catch(e){NPREADY=false;el.className='np-st no';el.textContent='⚠️ ما قدرنا نفحص النشر الفوري. المنشور رح ينحفظ بالطابور.'}}
 function openNewPost(){pingPublish();
   $('npForm').reset();$('npThumbs').innerHTML='';$('npMsg').textContent='';$('npAtL').hidden=true;$('npSend').disabled=false;$('npNow').disabled=false;$('npDlg').showModal()}
 $('npCancel').addEventListener('click',()=>$('npDlg').close());
 $('npWhen').addEventListener('change',()=>{$('npAtL').hidden=$('npWhen').value!=='at'});
 $('npFiles').addEventListener('change',()=>{const fs=[...$('npFiles').files];
   $('npThumbs').innerHTML=fs.map((f,i)=>{const u=URL.createObjectURL(f);return /^video\//.test(f.type)?`<video src="${u}" muted></video>`:`<img src="${u}" alt="">`}).join('');
-  const big=fs.find(f=>f.size>50*1024*1024);$('npMsg').textContent=big?'⚠️ «'+big.name+'» أكبر من 50 ميغا — صغّره أو ابعته لموظفة النشر مباشرة.':''});
+  const big=fs.find(f=>f.size>50*1024*1024);$('npMsg').textContent=big?'⚠️ «'+big.name+'» أكبر من 50 ميغا — صغّره أو ابعتلي ياه مباشرة.':''});
 async function toJpeg(f){ // IG needs JPEG; also keeps uploads small
   if(!/^image\//.test(f.type)||/gif$/i.test(f.type))return f;
   try{const bmp=await createImageBitmap(f);const MAX=2048,k=Math.min(1,MAX/Math.max(bmp.width,bmp.height));
@@ -641,7 +642,7 @@ $('npForm').addEventListener('submit',async e=>{e.preventDefault();
   if(instant&&plats.includes('ig')&&!files.length){msg.textContent='إنستغرام بدّه صورة أو فيديو. ضيف ملف أو شيل إنستغرام.';return}
   if(files.filter(f=>/^video\//.test(f.type)).length>1||(files.some(f=>/^video\//.test(f.type))&&files.length>1)){msg.textContent='الفيديو لازم يكون لحاله (فيديو واحد بدون صور).';return}
   let when='asap';if($('npWhen').value==='at'){const v=$('npAt').value;if(!v){msg.textContent='حدد الموعد.';return}when=new Date(v).toISOString()}
-  if(instant&&when!=='asap'){msg.textContent='«انشر فوراً» بينشر هلأ. للموعد المحدد استخدم «أرسل لموظفة النشر».';return}
+  if(instant&&when!=='asap'){msg.textContent='«انشر فوراً» بينشر هلأ. للموعد المحدد استخدم «احفظ بالطابور».';return}
   $('npNow').disabled=true;$('npSend').disabled=true;
   const id='up-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const media=[];
   let saved=false;const done=()=>{if(saved)return;$('npNow').disabled=false;$('npSend').disabled=false};
@@ -657,19 +658,19 @@ $('npForm').addEventListener('submit',async e=>{e.preventDefault();
       status:'approved',decidedAt:now,createdAt:now,platforms:plats,media,when,pubNote:$('npNote').value.trim(),
       stage:instant&&plats.some(p=>p==='fb'||p==='ig')?'publishing':'ready',
       stageNote:(instant?'نشر فوري — ':'جاهز للنشر على: ')+plats.map(k=>PLAT[k]).join('، ')+(when==='asap'?'':''),
-      publishSteps:(instant&&plats.some(p=>p==='fb'||p==='ig')?'⏳ عم ينشر تلقائياً على فيسبوك/إنستغرام — لا تنشري هناك لحد ما تتحدّث هالخانة. ':'')+'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
+      publishSteps:(instant&&plats.some(p=>p==='fb'||p==='ig')?'⏳ عم ينشر تلقائياً على فيسبوك/إنستغرام — استنى لحد ما تتحدّث هالخانة. ':'')+'النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'. على إنستغرام الروابط ما بتنضغط: إذا في رابط بالنص، استبدليه بـ«الرابط بالبايو».'});
     saved=true;db.refresh(['approvals']);
-    if(!instant){msg.textContent=fellBack?'⚠️ النشر الفوري مش مفعّل، فالمنشور انبعت لموظفة النشر ✓':'✅ انبعت لموظفة النشر.';toast('المنشور بطابور النشر ✓');setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200);return}
-    if(!plats.some(p=>p==='fb'||p==='ig')){msg.textContent='✅ انحفظ. لينكدإن وجوجل بتنشرهم موظفة النشر.';done();return}
+    if(!instant){msg.textContent=fellBack?'⚠️ النشر الفوري مش مفعّل، فالمنشور انحفظ بالطابور ✓':'✅ انحفظ بالطابور — احكي لـ Claude «انشر».';toast('المنشور بطابور النشر ✓');setTimeout(()=>{$('npDlg').close();location.hash='#approvals'},1200);return}
+    if(!plats.some(p=>p==='fb'||p==='ig')){msg.textContent='✅ انحفظ. لينكدإن وجوجل: احكي لـ Claude «انشر».';done();return}
     msg.textContent='⚡ عم ننشر على '+plats.filter(p=>PLINK[p]).map(p=>PLINK[p]).join(' و')+'…'+(media.some(f=>/\.(mp4|mov|webm|m4v)$/i.test(f))?'\n(الفيديو ممكن ياخد دقيقة أو دقيقتين)':'');
     const {data,error}=await sb.functions.invoke('publish-now',{body:{id}});
     let res=data;if(error){try{res=await error.context.json()}catch(_){res={error:error.message}}}
     if(!res||res.error){
-      try{const q=await sb.from('docs').select('data').eq('collection','approvals').eq('id',id).maybeSingle();const d=q.data&&q.data.data;if(d&&!d.instantStarted)await db.collection('approvals').doc(id).update({stage:'ready',stageNote:'النشر الفوري ما زبط ('+((res&&res.error)||'خطأ')+') — راح لموظفة النشر',publishSteps:'انشري النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'.'})}catch(_){}
-      msg.innerHTML=esc('⚠️ ما انتشر: '+((res&&res.error)||'خطأ'))+'<br>'+esc('المنشور محفوظ وراح لموظفة النشر. لا تكبس مرة ثانية.');db.refresh(['approvals']);return}
+      try{const q=await sb.from('docs').select('data').eq('collection','approvals').eq('id',id).maybeSingle();const d=q.data&&q.data.data;if(d&&!d.instantStarted)await db.collection('approvals').doc(id).update({stage:'ready',stageNote:'النشر الفوري ما زبط ('+((res&&res.error)||'خطأ')+') — انحفظ بالطابور',publishSteps:'النص كما هو بدون تعديل'+(media.length?'، مع الملفات المرفقة بنفس الترتيب':'')+'.'})}catch(_){}
+      msg.innerHTML=esc('⚠️ ما انتشر: '+((res&&res.error)||'خطأ'))+'<br>'+esc('المنشور محفوظ بالطابور. لا تكبس مرة ثانية.');db.refresh(['approvals']);return}
     const r=res.results||{};
     msg.innerHTML=Object.keys(r).map(k=>r[k].ok?`✅ ${esc(PLINK[k])}: <a href="${esc(r[k].link)}" target="_blank" rel="noopener">شوف المنشور</a>`:`⚠️ ${esc(PLINK[k])}: ${esc(r[k].error||'ما زبط')}`).join('<br>')
-      +((res.manual||[]).length?'<br>'+esc('⏳ '+res.manual.map(p=>p==='li'?'لينكدإن':'جوجل').join(' و')+': راح لموظفة النشر.'):'');
+      +((res.manual||[]).length?'<br>'+esc('⏳ '+res.manual.map(p=>p==='li'?'لينكدإن':'جوجل').join(' و')+': احكي لـ Claude «انشر».'):'');
     toast(res.ok?'انتشر ✓':'انتشر جزئياً');db.refresh(['approvals','activity'])}
   catch(err){msg.textContent='ما انبعت: '+((err&&(err.message||err.code))||'خطأ')+(media.length?'\n(انرفع '+media.length+' ملف قبل الخطأ)':'');done()}});
 /* ===== login (Supabase magic link) + data ===== */

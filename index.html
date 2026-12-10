@@ -544,10 +544,10 @@ dialog h3{margin:0;font-size:22px}
     </div></div>
   <div class="fg"><label>متى؟<select id="npWhen"><option value="asap">بأقرب وقت</option><option value="at">بموعد محدد</option></select></label>
     <label id="npAtL" hidden>الموعد<input type="datetime-local" id="npAt"></label></div>
-  <div class="f1"><label for="npNote">ملاحظة لموظفة النشر (اختياري)</label><input id="npNote" placeholder="مثلاً: انشره كريلز، أو حط الصورة الثانية أول"></div>
+  <div class="f1"><label for="npNote">ملاحظة (اختياري)</label><input id="npNote" placeholder="مثلاً: انشره كريلز، أو حط الصورة الثانية أول"></div>
   <p class="np-msg" id="npMsg"></p>
-  <div class="dacts"><button class="pri" type="submit" id="npNow" style="font-size:17px">⚡ انشر فوراً</button><button type="submit" id="npSend">📤 أرسل لموظفة النشر</button><button type="button" id="npCancel">إلغاء</button></div>
-  <p style="margin:0;color:var(--mute);font-size:13px">«انشر فوراً» بينزل على فيسبوك وإنستغرام آفاق خلال ثواني بدون موافقة. لينكدإن وجوجل بيروحوا لموظفة النشر.</p>
+  <div class="dacts"><button class="pri" type="submit" id="npNow" style="font-size:17px">⚡ انشر فوراً</button><button type="submit" id="npSend">📋 احفظ بالطابور</button><button type="button" id="npCancel">إلغاء</button></div>
+  <p style="margin:0;color:var(--mute);font-size:13px">«انشر فوراً» بينزل على فيسبوك وإنستغرام آفاق خلال ثواني بدون موافقة. لينكدإن وجوجل بينحفظوا بالطابور، واحكي لـ Claude «انشر».</p>
 </form></dialog>
 <dialog id="passDlg"><form id="passForm" method="dialog" style="display:grid;gap:10px;min-width:min(380px,80vw);direction:rtl">
   <h3 style="margin:0">تعيين كلمة السر</h3>
@@ -560,6 +560,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
