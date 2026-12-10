@@ -479,7 +479,7 @@ function renderHome(){if(!$('hmPend'))return;
   const nm=agentNames(),cut=Date.now()-48*36e5;
   const stuck=S.approvals.filter(x=>x.status==='approved'&&x.publish!=='done'&&x.decidedAt&&Date.parse(x.decidedAt)<cut).sort((a,b)=>String(a.decidedAt).localeCompare(String(b.decidedAt)));
   $('tcW').textContent=pend.length+stuck.length;
-  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">${Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5)}</span><div><div class="t">${esc(x.title)}</div><div class="m"><span><b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b></span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي.</p>';
+  $('hmStuck').innerHTML=stuck.length?stuck.map(x=>`<div class="hr stuck"><span class="dot" style="background:#c23" aria-hidden="true">⏳</span><div><div class="t">${esc(x.title)}</div><div class="m"><span>عند: <b>${x.stage==='ready'||x.kind==='owner-post'?'موظفة النشر':esc(nm[x.agent]||x.agent)}</b> · ${(d=>d<=1?'من يوم':d===2?'من يومين':'من '+d+' أيام')(Math.floor((Date.now()-Date.parse(x.decidedAt))/864e5))}</span></div></div><div class="a"><button class="ghost" data-det="${esc(x._id)}">التفاصيل</button></div></div>`).join(''):'<p class="hint">ما في إشي.</p>';
   const ps=st.pub.filter(p=>num(p.views)>0&&p.clicks!==''&&p.clicks!=null);
   const best=[...ps].sort((a,b)=>(num(b.clicks)-num(a.clicks))||(num(b.clicks)/num(b.views)-num(a.clicks)/num(a.views)))[0];
   const worst=[...ps].filter(p=>p!==best).sort((a,b)=>(num(a.clicks)/num(a.views)-num(b.clicks)/num(b.views))||(num(b.views)-num(a.views)))[0];
