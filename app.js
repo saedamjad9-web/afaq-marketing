@@ -378,7 +378,7 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-pub
   try{await db.rpc('mark_published',{p_id:id,p_link:/^https:\/\//.test(lk)?lk:''});db.refresh(['approvals','activity']);toast('تعلّم «انتشر»')}catch(err){toast('ما انحفظ');pb.disabled=false}return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-apd],[data-alarm],[data-rpgo]');if(!b)return;
   if(b.dataset.apd)decide(b.dataset.id,b.dataset.apd,b);
-  else if(b.dataset.alarm){$('alarm').classList.remove('on');if(b.dataset.alarm==='open')location.hash='#home'}
+  else if(b.dataset.alarm){$('alarm').classList.remove('on');if(b.dataset.alarm==='open')location.hash='#work'}
   else if(b.dataset.rpgo){rpSel=b.dataset.rpgo;setTimeout(renderReports,0)}});
 
 
@@ -592,11 +592,11 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(
 document.addEventListener('click',e=>{if(e.target.closest('a,button,input,textarea,select'))return;const c=e.target.closest('.ap .sm,.pubq .sm,.ap .who,.tk .tm,.ag .at,#tLeads td div,#tPosts td div,#tKpi td div');if(c)c.classList.toggle('open')});
 /* tabs on hash */
 const views=['home','team','approvals','preview','reports','perf','hr','posts','leads','comments','followers','tasks'];
-const GROUP={work:['approvals','tasks'],perf:['perf','posts','followers'],approvals:['approvals','tasks'],tasks:['approvals','tasks'],posts:['perf','posts','followers'],followers:['perf','posts','followers']};
-const TABOF={approvals:'work',tasks:'work',posts:'perf',followers:'perf'};
-function route(){const h=location.hash.slice(1);const v=GROUP[h]||views.includes(h)?h:'home';const show=GROUP[v]||[v];
+const GROUP={work:['approvals'],approvals:['approvals'],perf:['perf','followers'],followers:['perf','followers'],posts:['posts'],staff:['team','tasks','hr'],team:['team','tasks','hr'],tasks:['team','tasks','hr'],hr:['team','tasks','hr']};
+const TABOF={followers:'perf',team:'staff',tasks:'staff',hr:'staff'};
+function route(){const h=location.hash.slice(1);const v=(GROUP[h]||views.includes(h))?h:'perf';const show=GROUP[v]||[v];
   views.forEach(x=>{$('v-'+x).classList.toggle('on',show.includes(x))});const tv=TABOF[v]||v;
-  if(v==='tasks'||v==='followers'){const el=$('v-'+v);setTimeout(()=>el.scrollIntoView({block:'start'}),50)}
+  if(v==='followers'){const el=$('v-'+v);setTimeout(()=>el.scrollIntoView({block:'start'}),50)}
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current'));
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+tv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',route);route();
@@ -717,7 +717,7 @@ async function enter(session){
   $('meName').textContent=ME.name||email;$('meRole').textContent=ROLE_AR[ME.role]||ME.role;
   $('hmHi').textContent='أهلاً '+(ME.name||'')+' 👋';
   $('roNote').textContent=ME.role==='viewer'?'👁️ إنت بوضع المشاهدة: بتشوف كل إشي، بس ما بتقدر تعدّل أو توافق.':ME.role==='publisher'?'📤 صلاحيتك: تعلّمي «تم النشر» على الموافَق عليه، وتسجّلي الأرقام والتعليقات والمتابعين. قرارات الموافقة لسائد بس.':'';
-  if(/access_token|refresh_token|error_description|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#home');
+  if(/access_token|refresh_token|error_description|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#perf');
   lock(false);route();renderAll();
   db=SBDB.create(sb);startData();
 }

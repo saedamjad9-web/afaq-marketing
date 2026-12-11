@@ -174,22 +174,12 @@ td.n,th.n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <nav class="tabs" id="tabs">
-  <button type="button" class="np-top" data-npo data-npopen>➕ منشور جديد</button>
-  <button type="button" class="np-top rq-top" data-npo data-rqopen>📝 طلب جديد</button>
-  <a href="#home">🏠 الرئيسية <span class="c" id="tcH">0</span></a>
-  <a href="#work">📋 شغل مفتوح <span class="c" id="tcW">0</span></a>
+  <button type="button" class="np-top" data-npo data-npopen>➕ إضافة بوست</button>
   <a href="#perf">📈 الأداء</a>
-  <a href="#hr">📑 التقارير <span class="c" id="tcHR">0</span></a>
-  <a href="#leads">🎯 الطلبات <span class="c" id="tcL">0</span></a>
-  <a href="#comments">💬 التعليقات <span class="c" id="tcC">0</span></a>
-  <button type="button" class="more-t" id="moreT" aria-expanded="false">المزيد ▾</button>
-  <span class="xt" id="xTabs">
-  <a href="#preview">👁️ المعاينات <span class="c" id="tcP" hidden>0</span></a>
-  <a href="#reports">📄 التسليمات والأرشيف<span id="tcR" hidden></span></a>
-  <a href="#team">👥 الفريق<span id="tcA" hidden></span></a>
-  </span>
-  <a href="#home" class="bell" id="bell" style="display:none">🔔 <span class="c" id="bellN">0</span></a>
-  <span id="tcT" hidden></span>
+  <a href="#posts">📰 المنشورات</a>
+  <a href="#staff">👥 الموظفين <span class="c" id="tcHR">0</span></a>
+  <a href="#work" class="bell" id="bell" style="display:none">🔔 <span class="c" id="bellN">0</span></a>
+  <span hidden aria-hidden="true"><button type="button" class="more-t" id="moreT" aria-expanded="false"></button><span class="xt" id="xTabs"></span><span id="tcH">0</span><span id="tcW">0</span><span id="tcL">0</span><span id="tcC">0</span><span id="tcP">0</span><span id="tcR"></span><span id="tcA"></span><span id="tcT"></span></span>
 </nav>
 <style>
 nav.tabs .np-top{flex:none;order:-1;background:var(--gold);color:#0b1f45;border:0;border-radius:10px;font-weight:900;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(214,174,90,.45)}nav.tabs .np-top:hover{filter:brightness(1.05)}nav.tabs .rq-top{background:var(--navy);color:#fff;box-shadow:none}
@@ -395,7 +385,7 @@ tr.late td{background:light-dark(#fff6e0,#2a2010)}
 </section>
 
 <section class="band view" id="v-team">
-  <div class="vh"><div><h2>فريق التسويق</h2><p>مين مسؤول عن شو. الحالة «بانتظار موافقتك» بتطلع بس إذا في طلب معلّق فعلاً.</p></div></div>
+  <div class="vh"><div><h2>👥 الموظفين</h2><p>مين مسؤول عن شو، ومهام كل موظف، وأداؤه: شو مفتوح، شو متأخر، وشو خلص بموعده.</p></div></div>
   <h2 style="font-size:20px;margin:0 0 8px">الموظفين ومهامهم</h2>
   <div class="agrid" id="lAgents"></div>
   <h2 style="font-size:20px;margin:0 0 8px">سجل النشاط المباشر</h2>
@@ -568,6 +558,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
