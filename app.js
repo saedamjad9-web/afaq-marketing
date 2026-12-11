@@ -725,7 +725,7 @@ async function enter(session){
 function showSync(d){if(!d||!d.at)return;const p=d.report||{},er=(p.errors||[]).join(' ');
   const warn=/pages_read_user_content|permission/i.test(er)?' · ⚠️ فيسبوك: مفتاح ميتا ناقصه صلاحية، فأرقامه لسا يدوي':er?' · ⚠️ '+er.slice(0,80):'';
   document.querySelectorAll('.syncAt').forEach(el=>{el.textContent='آخر تحديث تلقائي (فيسبوك وإنستغرام): '+ago(d.at)+warn+' · لينكدإن وجوجل يدوي.'})}
-async function loadSync(){try{const q=await sb.from('docs').select('data').eq('collection','meta').eq('id','sync').maybeSingle();if(q.data)showSync(q.data.data)}catch(_){}}
+async function loadSync(){try{const q=await sb.from('docs').select('data').eq('collection','activity').eq('id','sync-meta').maybeSingle();if(q.data)showSync(q.data.data)}catch(_){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-sync]');if(!b)return;
   if(!sb||!sb.functions){toast('لازم تكون داخل على الموقع');return}
   const bs=[...document.querySelectorAll('[data-sync]')];bs.forEach(x=>{x.disabled=true;x.dataset.t=x.dataset.t||x.textContent;x.textContent='⏳ عم يحدّث…'});
