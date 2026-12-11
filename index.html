@@ -445,7 +445,7 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
 
 <section class="band view" id="v-perf">
   <div class="charts" id="perfCharts"></div>
-  <div class="vh"><div><h2>الأداء حسب البرنامج</h2><p>من أول منشور لليوم. «طلبات» و«تعاقد» من جدول الطلبات.</p></div></div>
+  <div class="vh"><div><h2>الأداء حسب البرنامج</h2><p>من أول منشور لليوم. «طلبات» و«تعاقد» من جدول الطلبات. <span class="syncAt"></span></p></div><div class="row"><button type="button" class="ghost" data-sync>🔄 تحديث الأرقام</button></div></div>
   <div class="scroll" style="margin-bottom:22px"><table class="stack"><thead><tr><th>البرنامج</th><th class="n">منشورات</th><th class="n">مشاهدات</th><th class="n">نقرات</th><th class="n">نسبة النقر</th><th class="n">طلبات</th><th class="n">تعاقد</th></tr></thead><tbody id="tProg"></tbody></table></div>
 </section>
 <section class="band view" id="v-hr">
@@ -459,9 +459,10 @@ img.strip{flex:none;max-width:520px;border-radius:10px;border:1px solid var(--li
   <div class="scroll"><table class="stack"><thead><tr><th>الشخص</th><th class="n">مفتوحة</th><th class="n">متأخرة</th><th class="n">خلصت</th><th class="n">بموعدها</th></tr></thead><tbody id="tHR"></tbody></table></div>
 </section>
 <section class="band view" id="v-posts">
-  <div class="vh"><div><h2>المنشورات وأداؤها</h2><p>من الفكرة للنشر، مع أرقام كل منصة.</p></div>
+  <div class="vh"><div><h2>المنشورات وأداؤها</h2><p>من الفكرة للنشر، مع أرقام كل منصة. <span class="syncAt"></span></p></div>
     <div class="row"><select id="fPlat" aria-label="فلترة حسب المنصة"><option value="">كل المنصات</option><option value="fb">فيسبوك</option><option value="ig">إنستغرام</option><option value="li">لينكد إن</option><option value="fbig">فيسبوك + إنستغرام</option><option value="gbp">جوجل</option></select>
     <select id="fStat" aria-label="فلترة حسب الحالة"><option value="">كل الحالات</option><option value="idea">فكرة</option><option value="ready">جاهز للنشر</option><option value="pub">منشور</option></select>
+    <button type="button" class="ghost" data-sync>🔄 تحديث الأرقام</button>
     <button class="pri" data-new="post">+ منشور</button></div></div>
   <div class="scroll"><table class="stack"><thead><tr><th>التاريخ</th><th>المنصة</th><th>المنشور</th><th>الحالة</th><th class="n">مشاهدات</th><th class="n">تفاعلات</th><th class="n">تعليقات</th><th class="n">نقرات</th><th class="n">نسبة النقر</th><th></th></tr></thead><tbody id="tPosts"></tbody></table></div>
 </section>
@@ -558,6 +559,6 @@ dialog h3{margin:0;font-size:22px}
 <script src="config.js?v=3"></script>
 <script src="supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="sbdb.js?v=4"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

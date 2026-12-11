@@ -719,8 +719,23 @@ async function enter(session){
   $('roNote').textContent=ME.role==='viewer'?'👁️ إنت بوضع المشاهدة: بتشوف كل إشي، بس ما بتقدر تعدّل أو توافق.':ME.role==='publisher'?'📤 صلاحيتك: تعلّمي «تم النشر» على الموافَق عليه، وتسجّلي الأرقام والتعليقات والمتابعين. قرارات الموافقة لسائد بس.':'';
   if(/access_token|refresh_token|error_description|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#perf');
   lock(false);route();renderAll();
-  db=SBDB.create(sb);startData();
+  db=SBDB.create(sb);startData();loadSync();
 }
+// 🔄 تحديث الأرقام: فيسبوك وإنستغرام تلقائياً من ميتا (sync-meta)، ولينكدإن وجوجل يدوي
+function showSync(d){if(!d||!d.at)return;const p=d.report||{},er=(p.errors||[]).join(' ');
+  const warn=/pages_read_user_content|permission/i.test(er)?' · ⚠️ فيسبوك: مفتاح ميتا ناقصه صلاحية، فأرقامه لسا يدوي':er?' · ⚠️ '+er.slice(0,80):'';
+  document.querySelectorAll('.syncAt').forEach(el=>{el.textContent='آخر تحديث تلقائي (فيسبوك وإنستغرام): '+ago(d.at)+warn+' · لينكدإن وجوجل يدوي.'})}
+async function loadSync(){try{const q=await sb.from('docs').select('data').eq('collection','meta').eq('id','sync').maybeSingle();if(q.data)showSync(q.data.data)}catch(_){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sync]');if(!b)return;
+  if(!sb||!sb.functions){toast('لازم تكون داخل على الموقع');return}
+  const bs=[...document.querySelectorAll('[data-sync]')];bs.forEach(x=>{x.disabled=true;x.dataset.t=x.dataset.t||x.textContent;x.textContent='⏳ عم يحدّث…'});
+  try{const {data,error}=await sb.functions.invoke('sync-meta',{body:{}});let r=data;
+    if(error){try{r=await error.context.json()}catch(_){r={error:error.message}}}
+    if(!r||r.error){toast('⚠️ '+((r&&r.error)||'ما زبط التحديث'))}
+    else{const p=r.report||{};toast(r.skipped?'الأرقام انحدّثت قبل أقل من دقيقة':'✓ انحدّث '+(p.updated||[]).length+' منشور'+((p.created||[]).length?' وانضاف '+p.created.length+' جديد':''));showSync(r)}
+    db.refresh(['posts','followers'])}
+  catch(err){toast('ما زبط التحديث')}
+  finally{bs.forEach(x=>{x.disabled=false;x.textContent=x.dataset.t})}});
 function startData(){
   const timer=setTimeout(()=>{$('status').textContent='البيانات ما وصلت لسا — جرّب بعد شوي.'},10000);
   const got=new Set();
